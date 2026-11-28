@@ -1,0 +1,31 @@
+{
+  "background_color": "#f2f5f1",
+  "description": "Tính tiết diện cáp Cu/Al cho hệ thống điện mặt trời: AC, DC, tủ điện tổng, tuyến cáp về trạm và pin lưu trữ, kèm xuất báo cáo Excel.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "vi",
+  "name": "Máy tính tiết diện cáp solar",
+  "scope": "./",
+  "short_name": "Cáp Solar",
+  "start_url": "./",
+  "theme_color": "#0d7a3c"
+}
