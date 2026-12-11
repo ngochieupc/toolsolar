@@ -488,7 +488,7 @@
 
         <div class="card">
           <h2>Tuyến cáp về trạm nhà máy <span class="tag">TỦ TỔNG SOLAR → TỦ TỔNG TRẠM</span></h2>
-          <p class="desc">Đề xuất tiết diện cho tuyến cáp từ <b>tủ điện tổng solar về tủ tổng của trạm điện nhà máy</b>, tính song song <b>cả hai phương án đồng (Cu) và nhôm (Al)</b> trên cùng một dòng tải của tủ tổng ở trên: sụt áp tính theo dòng vận hành sau hệ số đồng thời × sử dụng, phát nóng kiểm tra theo dòng thiết kế ×1,25 theo IEC 60364-5-52, γ thiết kế 44 (Cu) / 28 (Al) ở 70–90°C, dây bảo vệ PE theo IEC 60364-5-54.</p>
+          <p class="desc">Đề xuất tiết diện cho tuyến cáp từ <b>tủ điện tổng solar về tủ tổng của trạm điện nhà máy</b>, tính song song <b>cả hai phương án đồng (Cu) và nhôm (Al)</b> trên cùng một dòng tải của tủ tổng ở trên: sụt áp tính theo dòng vận hành sau hệ số đồng thời × sử dụng, phát nóng kiểm tra theo dòng thiết kế ×1,25 theo IEC 60364-5-52, γ thiết kế 44 (Cu) / 28 (Al) ở 70–90°C, dây bảo vệ PE theo Bảng 54.2 IEC 60364-5-54 tính trên tổng tiết diện pha.</p>
           <div class="grid">
             <div class="field">
               <label for="inFeedL">Chiều dài tuyến cáp <span class="unit">(m, 1 chiều)</span></label>
@@ -889,11 +889,14 @@
         var dVreal = Seq > 0 ? (Math.sqrt(3) * L * Iuse * cos) / (gamma * Seq) : 0;
         return { S: S, runs: runs, size: size, Seq: Seq, dropReal: dVreal / U * 100, ampCap: amp[size] * derateT * runs };
       }
-      /* Tiết diện dây PE theo IEC 60364-5-54: S≤16 → PE=S; 16<S≤35 → PE=16; S>35 → PE=S/2 */
-      function peSize(ph, sizes){
-        if (ph <= 16) return ph;
-        if (ph <= 35) return 16;
-        return roundUp(ph / 2, sizes);
+      /* Tiết diện dây PE theo Bảng 54.2 IEC 60364-5-54, tính trên TỔNG tiết diện pha (số sợi × cỡ 1 sợi), PE cùng vật liệu với dây pha:
+         S tổng ≤ 16 → PE = S tổng; 16 < S tổng ≤ 35 → PE = 16; S tổng > 35 → PE = S tổng/2.
+         PE đi cùng số sợi với pha, mỗi sợi = PE yêu cầu / số sợi, làm tròn lên cấp chuẩn. */
+      function peCalc(runs, size, sizes){
+        var sTot = runs * size;
+        var req = sTot <= 16 ? sTot : (sTot <= 35 ? 16 : sTot / 2);
+        var each = roundUp(req / runs, sizes);
+        return { sTot: sTot, req: req, each: each };
       }
       /* ===== PIN LƯU TRỮ: cáp DC 2 dây, tự chia sợi song song mỗi cực khi 1 sợi không đủ dòng ===== */
       function dcCableCalc(Iuse, Ides, V, L, dropPct, gamma, sizes, amp, derate){
@@ -1091,7 +1094,7 @@
         var fAl = feederCalc(Iuse, Ides, U, cos, 28, SIZES_AL, AMP_AL, fL, fDrop, derateF);
         function feedBlock(title, typeName, f, sizes, ampTbl){
           var nSize = roundUp(f.size / 2, sizes);
-          var pe = peSize(f.size, sizes);
+          var pe = peCalc(f.runs, f.size, sizes);
           var cfg = f.runs > 1
             ? f.runs + " sợi cáp đơn 1 lõi mỗi pha"
             : "cáp 3,5 lõi (3 pha + 1 trung tính giảm)";
@@ -1099,7 +1102,7 @@
           h += '<div class="rrow"><span class="k">Tiết diện theo sụt áp (tính ra, γ = ' + (typeName === "Al" ? "28" : "44") + ')</span><span class="v">' + fmt(f.S, 1) + ' mm²</span></div>';
           h += '<div class="big"><span class="k">CHỌN MỖI PHA</span><span class="v">' + (f.runs > 1 ? f.runs + ' × ' : '') + fmt(f.size, 1) + ' <small>mm²</small></span></div>';
           h += '<div class="rrow"><span class="k">Loại cáp gợi ý</span><span class="v" style="white-space:normal;text-align:right">' + (typeName === "Al" ? "AXV" : "CXV") + ' 0,6/1 kV (XLPE/PVC, ruột ' + (typeName === "Al" ? "nhôm" : "đồng") + ') — ' + cfg + '</span></div>';
-          h += '<div class="rrow"><span class="k">Cấu hình ruột: 3 pha + trung tính (N) + bảo vệ (PE)</span><span class="v" style="white-space:normal;text-align:right">3 × ' + (f.runs > 1 ? f.runs + "×" : "") + fmt(f.size, 1) + ' + N ' + (f.runs > 1 ? f.runs + "×" : "") + fmt(nSize, 1) + ' + PE ' + fmt(pe, 1) + ' mm²</span></div>';
+          h += '<div class="rrow"><span class="k">Cấu hình ruột: 3 pha + trung tính (N) + bảo vệ (PE)</span><span class="v" style="white-space:normal;text-align:right">3 × ' + (f.runs > 1 ? f.runs + "×" : "") + fmt(f.size, 1) + ' + N ' + (f.runs > 1 ? f.runs + "×" : "") + fmt(nSize, 1) + ' + PE ' + (f.runs > 1 ? f.runs + "×" : "") + fmt(pe.each, 1) + ' mm²</span></div>';
           h += '<div class="rrow"><span class="k">Sụt áp thực tế trên tuyến</span><span class="v">' + fmt(f.dropReal, 2) + ' %</span></div>';
           h += '<div class="rrow"><span class="k">Khả năng mang dòng sau giảm dòng (×' + String(derateF).replace(".", ",") + ')</span><span class="v">' + fmt(f.ampCap, 0) + ' A</span></div>';
           if (fIk > 0) {
@@ -1118,7 +1121,7 @@
           var runsHeatF = Math.max(1, Math.ceil(Ides / amp240F - 1e-9));
           var runsExplainF = Math.max(runsDropF, runsHeatF);
           var decideF = runsHeatF > runsDropF ? "phát nóng" : (runsDropF > runsHeatF ? "sụt áp" : "cả hai tiêu chí bằng nhau");
-          var peRuleF = f.size <= 16 ? "S pha ≤ 16 mm² nên PE = S pha" : (f.size <= 35 ? "16 &lt; S pha ≤ 35 mm² nên PE = 16 mm²" : "S pha &gt; 35 mm² nên PE = S pha/2, làm tròn lên cấp chuẩn");
+          var peRuleF = f.Seq <= 16 ? "S tổng ≤ 16 mm² nên PE yêu cầu = S tổng" : (f.Seq <= 35 ? "16 &lt; S tổng ≤ 35 mm² nên PE yêu cầu = 16 mm²" : "S tổng &gt; 35 mm² nên PE yêu cầu = S tổng/2");
           h += '<div style="margin-top:12px;font-weight:800;font-size:15.5px">Cách chọn số sợi mỗi pha</div>';
           h += '<div class="formula wrap">Bước 1 — Theo sụt áp: S = √3 × L × I × cosφ / (γ × ΔV) = 1,732 × ' + fmt(fL, 0) + ' × ' + fmt(Iuse, 1) + ' × ' + String(cos).replace(".", ",") + ' / (' + gammaF + ' × ' + fmt(dVallowF, 1) + ') = ' + fmt(f.S, 1) + ' mm². Cỡ cáp đơn 1 lõi lớn nhất app dùng cho tuyến này là 240 mm²/sợi (cần lớn hơn thì đi nhiều sợi song song), nên số sợi tối thiểu theo sụt áp = ⌈S / 240⌉ = ⌈' + fmt(f.S, 1) + ' / 240⌉ = ' + runsDropF + ' sợi/pha.</div>';
           h += '<div class="formula wrap">Bước 2 — Theo phát nóng: I thiết kế I<sub>tk</sub> = 1,25 × I vận hành = 1,25 × ' + fmt(Iuse, 1) + ' = ' + fmt(Ides, 1) + ' A. Một sợi 240 mm² mang ' + fmt(amp240rawF, 0) + ' A theo IEC 60364-5-52, sau hệ số giảm dòng ×' + String(derateF).replace(".", ",") + ' còn ' + fmt(amp240F, 0) + ' A/sợi, nên số sợi tối thiểu theo phát nóng = ⌈I<sub>tk</sub> / ' + fmt(amp240F, 0) + '⌉ = ⌈' + fmt(Ides, 1) + ' / ' + fmt(amp240F, 0) + '⌉ = ' + runsHeatF + ' sợi/pha.</div>';
@@ -1127,7 +1130,7 @@
           h += '<div class="status warn show">Tiêu chí quyết định: <b>' + decideF + '</b>' + (decideF === "phát nóng" ? ' — số sợi theo phát nóng (' + runsHeatF + ') lớn hơn theo sụt áp (' + runsDropF + ').' : decideF === "sụt áp" ? ' — số sợi theo sụt áp (' + runsDropF + ') lớn hơn theo phát nóng (' + runsHeatF + ').' : ' — hai tiêu chí cho cùng số sợi (' + runsExplainF + ').') + '</div>';
           h += '<div class="rrow"><span class="k">Bước 4 — Kiểm tra lại: sụt áp thực tế so với cho phép</span><span class="v">' + fmt(f.dropReal, 2) + ' % ' + (f.dropReal <= fDrop ? '≤' : '&gt;') + ' ' + String(fDrop).replace(".", ",") + ' %</span></div>';
           h += '<div class="rrow"><span class="k">Kiểm tra lại: mang dòng tổng so với I thiết kế</span><span class="v">' + f.runs + ' × ' + fmt(f.ampCap / f.runs, 0) + ' = ' + fmt(f.ampCap, 0) + ' A ' + (f.ampCap >= Ides ? '≥' : '&lt;') + ' ' + fmt(Ides, 1) + ' A</span></div>';
-          h += '<div class="basis"><b>Bước 5 — Trung tính N &amp; dây PE:</b> N lấy ≥ 50% tiết diện pha theo <b>IEC 60364-5-54</b> (tải inverter 3 pha cân bằng) và đi <b>cùng số sợi với pha</b>, mỗi sợi bằng nửa cỡ cáp pha: N = ' + (f.runs > 1 ? f.runs + ' × ' : '') + fmt(nSize, 1) + ' mm² (mỗi sợi = ' + fmt(f.size, 1) + ' / 2, làm tròn lên cấp chuẩn). Dây PE tính đúng như app đang tính theo IEC 60364-5-54: ' + peRuleF + ' → PE = ' + fmt(pe, 1) + ' mm², đi 1 sợi PE chung cho cả tuyến (không nhân theo số sợi pha) — khớp cấu hình ruột ở trên.</div>';
+          h += '<div class="basis"><b>Bước 5 — Trung tính N &amp; dây PE:</b> N lấy ≥ 50% tiết diện pha theo <b>IEC 60364-5-54</b> (tải inverter 3 pha cân bằng) và đi <b>cùng số sợi với pha</b>, mỗi sợi bằng nửa cỡ cáp pha: N = ' + (f.runs > 1 ? f.runs + ' × ' : '') + fmt(nSize, 1) + ' mm² (mỗi sợi = ' + fmt(f.size, 1) + ' / 2, làm tròn lên cấp chuẩn). Dây PE theo <b>Bảng 54.2 IEC 60364-5-54</b> tính trên <b>tổng tiết diện pha</b>: S tổng = ' + f.runs + ' sợi × ' + fmt(f.size, 1) + ' = ' + fmt(pe.sTot, 1) + ' mm² → ' + peRuleF + ' = ' + fmt(pe.req, 1) + ' mm². PE đi <b>cùng số sợi với pha</b> như dây N: PE = ' + (f.runs > 1 ? f.runs + ' × ' : '') + fmt(pe.each, 1) + ' mm² (mỗi sợi = ' + fmt(pe.req, 1) + (f.runs > 1 ? ' / ' + f.runs : '') + ', làm tròn lên cấp chuẩn) — khớp cấu hình ruột ở trên.</div>';
           return h;
         }
         var fh = feedBlock("Phương án A — Dây đồng (Cu)", "Cu", fCu, SIZES, AMP_AC);
@@ -1142,8 +1145,8 @@
         }
         fh += '<div class="status ok show" style="margin-top:12px">' + recTxt + '</div>';
         fh += '<div class="formula wrap">Công thức: S = √3 × L × I vận hành × cosφ / (γ × ΔV) — thay số (đồng): 1,732 × ' + fmt(fL, 0) + ' × ' + fmt(Iuse, 1) + ' × ' + String(cos).replace(".", ",") + ' / (44 × ' + fmt(fDrop / 100 * U, 1) + ') = ' + fmt(fCu.S, 1) + ' mm² · (nhôm, γ = 28): ' + fmt(fAl.S, 1) + ' mm²</div>';
-        fh += '<div class="basis"><b>Căn cứ:</b> sụt áp tính theo dòng vận hành, phát nóng kiểm tra theo dòng thiết kế × 1,25 với bảng <b>IEC 60364-5-52 / TCVN 7447-5-52</b> sau khi nhân hệ số giảm dòng và hệ số cách lắp đặt; γ = 44 (Cu) / 28 (Al) ở 70–90°C; dây PE theo <b>IEC 60364-5-54</b>: S pha ≤ 16 → PE = S pha; 16 &lt; S pha ≤ 35 → PE = 16; S pha &gt; 35 → PE = S pha/2; cáp CXV/AXV 0,6/1 kV cách điện XLPE theo TCVN 5935 (IEC 60502-1).</div>';
-        fh += '<p class="note">Dây trung tính lấy ≥ 50% tiết diện pha vì tải inverter 3 pha cân bằng; nếu tủ trạm cấp chung tải 1 pha không cân bằng lớn, tăng trung tính bằng tiết diện pha. Dây PE tính theo IEC 60364-5-54 và đi cùng tuyến (hoặc cáp 4 lõi + PE riêng). Sụt áp cộng dồn: đoạn inverter → tủ tổng solar cộng tuyến này phải ≤ 3% toàn tuyến AC.</p>';
+        fh += '<div class="basis"><b>Căn cứ:</b> sụt áp tính theo dòng vận hành, phát nóng kiểm tra theo dòng thiết kế × 1,25 với bảng <b>IEC 60364-5-52 / TCVN 7447-5-52</b> sau khi nhân hệ số giảm dòng và hệ số cách lắp đặt; γ = 44 (Cu) / 28 (Al) ở 70–90°C; dây PE theo <b>Bảng 54.2 IEC 60364-5-54</b> tính trên tổng tiết diện pha (số sợi × cỡ 1 sợi): S tổng ≤ 16 → PE = S tổng; 16 &lt; S tổng ≤ 35 → PE = 16; S tổng &gt; 35 → PE = S tổng/2, chia đều cùng số sợi với pha, mỗi sợi làm tròn lên cấp chuẩn; cáp CXV/AXV 0,6/1 kV cách điện XLPE theo TCVN 5935 (IEC 60502-1).</div>';
+        fh += '<p class="note">Dây trung tính lấy ≥ 50% tiết diện pha vì tải inverter 3 pha cân bằng; nếu tủ trạm cấp chung tải 1 pha không cân bằng lớn, tăng trung tính bằng tiết diện pha. Dây PE tính theo Bảng 54.2 IEC 60364-5-54 trên tổng tiết diện pha, đi cùng số sợi với pha và cùng tuyến (hoặc cáp 4 lõi + PE riêng). Sụt áp cộng dồn: đoạn inverter → tủ tổng solar cộng tuyến này phải ≤ 3% toàn tuyến AC.</p>';
         $("resFeed").innerHTML = fh;
 
         cabData = {
@@ -1151,15 +1154,15 @@
           main: main, mainType: mainType, bus: bus, cabSize: cabSize, cabRuns: runs, spare: spare, sizeTxt: sizeTxt,
           Iinv: Iinv, brRating: brRating, brHeat: brHeat,
           fL: fL, fDrop: fDrop, fDerate: derateF,
-          fCu: { runs: fCu.runs, size: fCu.size, Seq: fCu.Seq, dropReal: fCu.dropReal, S: fCu.S, ampCap: fCu.ampCap, n: roundUp(fCu.size / 2, SIZES), pe: peSize(fCu.size, SIZES) },
-          fAl: { runs: fAl.runs, size: fAl.size, Seq: fAl.Seq, dropReal: fAl.dropReal, S: fAl.S, ampCap: fAl.ampCap, n: roundUp(fAl.size / 2, SIZES_AL), pe: peSize(fAl.size, SIZES_AL) },
+          fCu: { runs: fCu.runs, size: fCu.size, Seq: fCu.Seq, dropReal: fCu.dropReal, S: fCu.S, ampCap: fCu.ampCap, n: roundUp(fCu.size / 2, SIZES), pe: peCalc(fCu.runs, fCu.size, SIZES).each, peReq: peCalc(fCu.runs, fCu.size, SIZES).req },
+          fAl: { runs: fAl.runs, size: fAl.size, Seq: fAl.Seq, dropReal: fAl.dropReal, S: fAl.S, ampCap: fAl.ampCap, n: roundUp(fAl.size / 2, SIZES_AL), pe: peCalc(fAl.runs, fAl.size, SIZES_AL).each, peReq: peCalc(fAl.runs, fAl.size, SIZES_AL).req },
           recShort: recShort
         };
 
         cabText +=
           "\n— TUYẾN CÁP TỦ TỔNG SOLAR → TỦ TỔNG TRẠM NHÀ MÁY (dài " + fmt(fL, 0) + " m, sụt áp cho phép " + String(fDrop).replace(".", ",") + "%, dòng vận hành " + fmt(Iuse, 1) + " A, dòng thiết kế " + fmt(Ides, 1) + " A):\n" +
-          "  Phương án ĐỒNG (Cu): " + (fCu.runs > 1 ? fCu.runs + " × " : "") + fmt(fCu.size, 1) + " mm²/pha — cáp CXV 0,6/1 kV, N " + fmt(roundUp(fCu.size / 2, SIZES), 1) + " mm², PE " + fmt(peSize(fCu.size, SIZES), 1) + " mm², sụt áp thực tế " + fmt(fCu.dropReal, 2) + "%\n" +
-          "  Phương án NHÔM (Al): " + (fAl.runs > 1 ? fAl.runs + " × " : "") + fmt(fAl.size, 1) + " mm²/pha — cáp AXV 0,6/1 kV, N " + fmt(roundUp(fAl.size / 2, SIZES_AL), 1) + " mm², PE " + fmt(peSize(fAl.size, SIZES_AL), 1) + " mm², sụt áp thực tế " + fmt(fAl.dropReal, 2) + "%\n" +
+          "  Phương án ĐỒNG (Cu): " + (fCu.runs > 1 ? fCu.runs + " × " : "") + fmt(fCu.size, 1) + " mm²/pha — cáp CXV 0,6/1 kV, N " + fmt(roundUp(fCu.size / 2, SIZES), 1) + " mm², PE " + (fCu.runs > 1 ? fCu.runs + " × " : "") + fmt(peCalc(fCu.runs, fCu.size, SIZES).each, 1) + " mm² (Bảng 54.2 IEC 60364-5-54 trên tổng tiết diện pha " + fmt(fCu.Seq, 1) + " mm²), sụt áp thực tế " + fmt(fCu.dropReal, 2) + "%\n" +
+          "  Phương án NHÔM (Al): " + (fAl.runs > 1 ? fAl.runs + " × " : "") + fmt(fAl.size, 1) + " mm²/pha — cáp AXV 0,6/1 kV, N " + fmt(roundUp(fAl.size / 2, SIZES_AL), 1) + " mm², PE " + (fAl.runs > 1 ? fAl.runs + " × " : "") + fmt(peCalc(fAl.runs, fAl.size, SIZES_AL).each, 1) + " mm² (Bảng 54.2 IEC 60364-5-54 trên tổng tiết diện pha " + fmt(fAl.Seq, 1) + " mm²), sụt áp thực tế " + fmt(fAl.dropReal, 2) + "%\n" +
           "  Đề xuất: " + recShort;
       }
 
@@ -1503,8 +1506,8 @@
             ["Phía DC — 1 string", ds.chosen + " mm²", "Isc " + Isc + " A × 1,25 = " + r1(ds.I) + " A"],
             ["Tủ điện tổng — thiết bị tổng", isFinite(cd.main) ? cd.mainType + " " + cd.main + " A" : "—", "Tổng " + (cd.Ptot || "—") + " kW · dòng thiết kế " + (cd.Ides ? r1(cd.Ides) : "—") + " A"],
             ["Tủ điện tổng — thanh cái đồng", cd.bus ? cd.bus[0] + " mm (" + cd.bus[1] + " A)" : "—", "Theo DIN 43671"],
-            ["Tuyến về trạm — đồng CXV 0,6/1 kV", cd.fCu ? (cd.fCu.runs > 1 ? cd.fCu.runs + " × " : "") + cd.fCu.size + " mm²/pha" : "—", cd.fCu ? "N " + cd.fCu.n + " · PE " + cd.fCu.pe + " mm² · sụt áp " + r2(cd.fCu.dropReal) + "%" : ""],
-            ["Tuyến về trạm — nhôm AXV 0,6/1 kV", cd.fAl ? (cd.fAl.runs > 1 ? cd.fAl.runs + " × " : "") + cd.fAl.size + " mm²/pha" : "—", cd.fAl ? "N " + cd.fAl.n + " · PE " + cd.fAl.pe + " mm² · sụt áp " + r2(cd.fAl.dropReal) + "%" : ""],
+            ["Tuyến về trạm — đồng CXV 0,6/1 kV", cd.fCu ? (cd.fCu.runs > 1 ? cd.fCu.runs + " × " : "") + cd.fCu.size + " mm²/pha" : "—", cd.fCu ? "N " + cd.fCu.n + " · PE " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.pe + " mm² · sụt áp " + r2(cd.fCu.dropReal) + "%" : ""],
+            ["Tuyến về trạm — nhôm AXV 0,6/1 kV", cd.fAl ? (cd.fAl.runs > 1 ? cd.fAl.runs + " × " : "") + cd.fAl.size + " mm²/pha" : "—", cd.fAl ? "N " + cd.fAl.n + " · PE " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.pe + " mm² · sụt áp " + r2(cd.fAl.dropReal) + "%" : ""],
             ["Đề xuất tuyến về trạm", cd.recShort || "—", ""],
             ["Pin lưu trữ", batSummary || "—", ""]
           ];
@@ -1584,7 +1587,7 @@
           ["Thiết kế dàn PV, dòng string", "IEC 62548 (I thiết kế string = Isc × 1,25)"],
           ["Cáp DC chuyên dụng solar", "EN 50618 / IEC 62930 (H1Z2Z2-K)"],
           ["Kiểm tra ngắn mạch", "IEC 60364-4-43 / TCVN 7447-4-43 — S ≥ Ik·√t/k"],
-          ["Dây bảo vệ PE", "IEC 60364-5-54 / TCVN 7447-5-54"],
+          ["Dây bảo vệ PE", "Bảng 54.2 IEC 60364-5-54 / TCVN 7447-5-54 — tính trên tổng tiết diện pha"],
           ["Thiết bị đóng cắt", "IEC 60947-2 (MCCB/ACB), IEC 60269 (cầu chì gPV/Class T)"],
           ["Thanh cái tủ điện", "DIN 43671; tủ điện theo IEC 61439-1/2"],
           ["Giới hạn thiết kế", "Sụt áp DC ≤ 1,5% · đoạn AC ≤ 1% tối ưu, tổng tuyến AC ≤ 3% · γ ở 70–90°C: Cu 44, Al 28"],
@@ -1602,8 +1605,8 @@
           ["Phía DC 1 string — tiết diện chọn (mm²)", ds.chosen, "Isc " + Isc + " A × 1,25 = " + r1(ds.I) + " A"],
           ["Tủ điện tổng — thiết bị tổng", isFinite(cd.main) ? cd.mainType + " " + cd.main + " A" : "—", "Tổng " + (cd.Ptot || "—") + " kW · dòng thiết kế " + (cd.Ides ? r1(cd.Ides) : "—") + " A"],
           ["Tủ điện tổng — thanh cái đồng", cd.bus ? cd.bus[0] + " mm (" + cd.bus[1] + " A)" : "—"],
-          ["Tuyến tủ solar → tủ trạm — phương án đồng (mm²/pha)", cd.fCu ? (cd.fCu.runs > 1 ? cd.fCu.runs + " × " : "") + cd.fCu.size : "—", cd.fCu ? "CXV 0,6/1 kV · N " + cd.fCu.n + " · PE " + cd.fCu.pe + " mm² · sụt áp " + r2(cd.fCu.dropReal) + "%" : ""],
-          ["Tuyến tủ solar → tủ trạm — phương án nhôm (mm²/pha)", cd.fAl ? (cd.fAl.runs > 1 ? cd.fAl.runs + " × " : "") + cd.fAl.size : "—", cd.fAl ? "AXV 0,6/1 kV · N " + cd.fAl.n + " · PE " + cd.fAl.pe + " mm² · sụt áp " + r2(cd.fAl.dropReal) + "%" : ""],
+          ["Tuyến tủ solar → tủ trạm — phương án đồng (mm²/pha)", cd.fCu ? (cd.fCu.runs > 1 ? cd.fCu.runs + " × " : "") + cd.fCu.size : "—", cd.fCu ? "CXV 0,6/1 kV · N " + cd.fCu.n + " · PE " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.pe + " mm² · sụt áp " + r2(cd.fCu.dropReal) + "%" : ""],
+          ["Tuyến tủ solar → tủ trạm — phương án nhôm (mm²/pha)", cd.fAl ? (cd.fAl.runs > 1 ? cd.fAl.runs + " × " : "") + cd.fAl.size : "—", cd.fAl ? "AXV 0,6/1 kV · N " + cd.fAl.n + " · PE " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.pe + " mm² · sụt áp " + r2(cd.fAl.dropReal) + "%" : ""],
           ["Đề xuất tuyến về trạm", cd.recShort || ""],
           ["Pin lưu trữ", batSummary || ""],
           [],
@@ -1663,8 +1666,8 @@
           s3.push([], ["TUYẾN CÁP TỦ TỔNG SOLAR → TỦ TỔNG TRẠM NHÀ MÁY"]);
           s3.push(["Chiều dài tuyến (m)", cd.fL, "Sụt áp cho phép " + cd.fDrop + "% · S = √3·L·I·cosφ/(γ·ΔV)"]);
           s3.push(["Phương án", "Tiết diện mỗi pha", "Cấu hình ruột", "Sụt áp thực tế (%)", "Căn cứ"]);
-          s3.push(["Đồng (Cu) — CXV 0,6/1 kV", (cd.fCu.runs > 1 ? cd.fCu.runs + " × " : "") + cd.fCu.size + " mm²", "3 pha × " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.size + " + N " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.n + " + PE " + cd.fCu.pe + " mm²", r2(cd.fCu.dropReal), "γ = 44 · IEC 60364-5-52 · PE theo IEC 60364-5-54"]);
-          s3.push(["Nhôm (Al) — AXV 0,6/1 kV", (cd.fAl.runs > 1 ? cd.fAl.runs + " × " : "") + cd.fAl.size + " mm²", "3 pha × " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.size + " + N " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.n + " + PE " + cd.fAl.pe + " mm²", r2(cd.fAl.dropReal), "γ = 28 · bắt buộc cos bimetal Cu–Al hai đầu, siết lại sau 1–2 tuần"]);
+          s3.push(["Đồng (Cu) — CXV 0,6/1 kV", (cd.fCu.runs > 1 ? cd.fCu.runs + " × " : "") + cd.fCu.size + " mm²", "3 pha × " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.size + " + N " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.n + " + PE " + (cd.fCu.runs > 1 ? cd.fCu.runs + "×" : "") + cd.fCu.pe + " mm²", r2(cd.fCu.dropReal), "γ = 44 · IEC 60364-5-52 · PE theo Bảng 54.2 IEC 60364-5-54 (tổng tiết diện pha)"]);
+          s3.push(["Nhôm (Al) — AXV 0,6/1 kV", (cd.fAl.runs > 1 ? cd.fAl.runs + " × " : "") + cd.fAl.size + " mm²", "3 pha × " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.size + " + N " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.n + " + PE " + (cd.fAl.runs > 1 ? cd.fAl.runs + "×" : "") + cd.fAl.pe + " mm²", r2(cd.fAl.dropReal), "γ = 28 · PE theo Bảng 54.2 IEC 60364-5-54 (tổng tiết diện pha) · bắt buộc cos bimetal Cu–Al hai đầu, siết lại sau 1–2 tuần"]);
           s3.push(["Đề xuất", cd.recShort]);
           s3.push([], ["CÁCH CHỌN SỐ SỢI MỖI PHA — TUYẾN CÁP VỀ TRẠM (cỡ cáp đơn 1 lõi lớn nhất tính theo 240 mm²/sợi)"]);
           [["Đồng (Cu)", cd.fCu, 44, AMP_AC[240]], ["Nhôm (Al)", cd.fAl, 28, AMP_AL[240]]].forEach(function(pair){
@@ -1675,12 +1678,12 @@
             var rHeatX = Math.max(1, Math.ceil(cd.Ides / amp240x - 1e-9));
             var rMaxX = Math.max(rDropX, rHeatX);
             var decideX = rHeatX > rDropX ? "Phát nóng quyết định" : (rDropX > rHeatX ? "Sụt áp quyết định" : "Cả hai tiêu chí bằng nhau");
-            var peRuleX = fx.size <= 16 ? "S pha ≤ 16 mm² nên PE = S pha" : (fx.size <= 35 ? "16 < S pha ≤ 35 mm² nên PE = 16 mm²" : "S pha > 35 mm² nên PE = S pha/2, làm tròn lên cấp chuẩn");
+            var peRuleX = fx.Seq <= 16 ? "S tổng ≤ 16 mm² nên PE yêu cầu = S tổng" : (fx.Seq <= 35 ? "16 < S tổng ≤ 35 mm² nên PE yêu cầu = 16 mm²" : "S tổng > 35 mm² nên PE yêu cầu = S tổng/2");
             s3.push([lbl + " — Bước 1: theo sụt áp", "S = √3·L·I·cosφ/(γ·ΔV) = 1,732 × " + fmt(cd.fL, 0) + " × " + fmt(cd.Iuse, 1) + " × " + String(cd.cos).replace(".", ",") + " / (" + gam + " × " + fmt(dVx, 1) + ") = " + fmt(fx.S, 1) + " mm² → số sợi tối thiểu = ⌈S/240⌉ = ⌈" + fmt(fx.S, 1) + "/240⌉ = " + rDropX + " sợi/pha"]);
             s3.push([lbl + " — Bước 2: theo phát nóng", "I thiết kế = 1,25 × " + fmt(cd.Iuse, 1) + " = " + fmt(cd.Ides, 1) + " A · 1 sợi 240 mm² mang " + fmt(amp240raw, 0) + " A (IEC 60364-5-52), sau giảm dòng ×" + String(cd.fDerate || 1).replace(".", ",") + " còn " + fmt(amp240x, 0) + " A/sợi → số sợi tối thiểu = ⌈" + fmt(cd.Ides, 1) + "/" + fmt(amp240x, 0) + "⌉ = " + rHeatX + " sợi/pha"]);
             s3.push([lbl + " — Bước 3: số sợi chọn", "max(" + rDropX + " ; " + rHeatX + ") = " + rMaxX + " sợi/pha → chọn " + (fx.runs > 1 ? fx.runs + " × " : "") + fx.size + " mm²/pha (tổng " + fmt(fx.Seq, 1) + " mm²/pha) · " + decideX]);
             s3.push([lbl + " — Bước 4: kiểm tra lại", "Sụt áp thực tế " + fmt(fx.dropReal, 2) + "% so với cho phép " + String(cd.fDrop).replace(".", ",") + "% · Mang dòng tổng " + fx.runs + " × " + fmt((fx.ampCap || 0) / fx.runs, 0) + " = " + fmt(fx.ampCap || 0, 0) + " A so với I thiết kế " + fmt(cd.Ides, 1) + " A"]);
-            s3.push([lbl + " — Bước 5: trung tính N & dây PE", "N ≥ 50% tiết diện pha (IEC 60364-5-54), cùng số sợi với pha, mỗi sợi bằng nửa cỡ cáp pha: N = " + (fx.runs > 1 ? fx.runs + " × " : "") + fx.n + " mm² · PE theo IEC 60364-5-54 như app đang tính: " + peRuleX + " → PE = " + fx.pe + " mm², 1 sợi PE chung cho cả tuyến"]);
+            s3.push([lbl + " — Bước 5: trung tính N & dây PE", "N ≥ 50% tiết diện pha (IEC 60364-5-54), cùng số sợi với pha, mỗi sợi bằng nửa cỡ cáp pha: N = " + (fx.runs > 1 ? fx.runs + " × " : "") + fx.n + " mm² · PE theo Bảng 54.2 IEC 60364-5-54 tính trên tổng tiết diện pha: S tổng = " + fx.runs + " × " + fx.size + " = " + fmt(fx.Seq, 1) + " mm² → " + peRuleX + " = " + fmt(fx.peReq, 1) + " mm² → PE = " + (fx.runs > 1 ? fx.runs + " × " : "") + fx.pe + " mm², cùng số sợi với pha, mỗi sợi làm tròn lên cấp chuẩn"]);
           });
         }
         addSheet("Tủ tổng & tuyến cáp", s3, [42, 26, 46, 18, 52], { freeze: 1, landscape: true });
@@ -1710,7 +1713,7 @@
           s6.push(["IEC 60364-7-712 / TCVN 7447-7-712", "Yêu cầu riêng cho hệ thống nguồn PV hạ áp: bảo vệ DC, cách ly, nối đất, ghi nhãn"]);
           s6.push(["IEC 62548", "Dòng thiết kế string = Isc × 1,25; bảo vệ quá dòng string; yêu cầu cáp DC ngoài trời"]);
           s6.push(["IEC 60364-4-43 / TCVN 7447-4-43", "Bảo vệ quá dòng; kiểm tra ngắn mạch đoạn nhiệt S ≥ Ik·√t/k (k: Cu/XLPE 143, Cu/PVC 115, Al/XLPE 94, Al/PVC 76)"]);
-          s6.push(["IEC 60364-5-54 / TCVN 7447-5-54", "Tiết diện dây bảo vệ PE theo tiết diện dây pha; nối đất & đẳng thế"]);
+          s6.push(["IEC 60364-5-54 / TCVN 7447-5-54", "Tiết diện dây bảo vệ PE theo Bảng 54.2, tính trên tổng tiết diện dây pha; nối đất & đẳng thế"]);
           s6.push(["EN 50618 / IEC 62930", "Cáp DC chuyên dụng solar H1Z2Z2-K: 1,5 kV DC, XLPE không halogen, chịu UV"]);
           s6.push(["IEC 60269 / IEC 60947-2", "Cầu chì gPV & Class T cho mạch DC/pin; MCCB/ACB hạ áp — định mức, dòng cắt"]);
           s6.push(["IEC 61439-1/2 · DIN 43671", "Tủ điện hạ áp đóng gói; bảng mang dòng thanh cái đồng"]);
