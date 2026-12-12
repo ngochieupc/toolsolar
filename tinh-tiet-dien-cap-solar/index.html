@@ -65,6 +65,12 @@
       .sizechip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
       @media (prefers-color-scheme: dark){.sizechip[aria-pressed="true"]{color:#0c1a10}}
       .sizectl-hint{font-size:13.5px;color:var(--ink2);margin-top:9px;line-height:1.4}
+      /* Tiêu đề mục lớn trong tab Tính toán */
+      .secttl{background:var(--green);color:#fff;border-radius:12px;padding:12px 14px;
+        font-size:19px;font-weight:800;margin:18px 0 12px;line-height:1.35}
+      .secttl:first-child{margin-top:2px}
+      .secttl span{display:block;font-size:13.5px;font-weight:600;opacity:.88;margin-top:2px}
+      @media (prefers-color-scheme: dark){.secttl{color:#0c1a10}}
       /* Tabs */
       .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px;margin:0 -4px 14px}
       .tab{flex:1 1 40%;border:2px solid transparent;background:var(--surface2);color:var(--ink2);
@@ -193,8 +199,9 @@
 
       <!-- ============ TAB: TÍNH TOÁN ============ -->
       <section class="panel on" id="panel-calc" role="tabpanel">
+        <div class="secttl">Hệ công nghiệp — 3 pha<span>Solar &amp; nhà máy · phía AC 3 pha và phía DC (mặc định của app, giữ nguyên)</span></div>
         <div class="card">
-          <h2>Thông số chung</h2>
+          <h2>Thông số chung — hệ công nghiệp</h2>
           <div class="grid">
             <div class="field">
               <label for="inP">Công suất inverter <span class="unit">(kW)</span></label>
@@ -312,6 +319,102 @@
           <div class="result" id="resDc"></div>
         </div>
 
+        <div class="secttl">Hệ dân dụng — 1 pha<span>Hộ gia đình &amp; mạch nhánh 220 V · tính ngược: biết công suất, dòng điện hoặc tiết diện dây hiện hữu đều tính ra các thông số còn lại</span></div>
+        <div class="card">
+          <h2>Hệ dân dụng — 1 pha <span class="tag">TÍNH NGƯỢC 3 CHẾ ĐỘ</span></h2>
+          <p class="desc">Chọn chế độ theo thông số anh đang có. Mọi chế độ đều chạy đủ các bước tiêu chí: dòng tải → tiết diện theo sụt áp → tiết diện theo phát nóng (IEC 60364-5-52, 2 dây mang dòng) → chọn cỡ chuẩn → MCB &amp; dây N, PE → kiểm tra lại sụt áp, mang dòng và ngắn mạch. Cỡ dân dụng: 1,5 / 2,5 / 4 / 6 / 10 / 16 / 25 / 35 mm²; dây nhôm chỉ dùng từ 16 mm².</p>
+          <div class="field" style="margin-bottom:10px">
+            <label>Chế độ tính</label>
+            <div class="seg" id="segResMode">
+              <button type="button" data-resmode="A" aria-pressed="true">Theo công suất</button>
+              <button type="button" data-resmode="B" aria-pressed="false">Theo dòng điện</button>
+              <button type="button" data-resmode="C" aria-pressed="false">Theo tiết diện dây hiện hữu</button>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="field">
+              <label for="inResU">Điện áp U <span class="unit">(V, 1 pha)</span></label>
+              <input id="inResU" type="number" inputmode="decimal" min="1" step="any" value="220" />
+            </div>
+            <div class="field">
+              <label for="inResCos">Hệ số công suất cosφ</label>
+              <input id="inResCos" type="number" inputmode="decimal" min="0.5" max="1" step="any" value="0.9" />
+            </div>
+            <div class="field">
+              <label for="inResL">Chiều dài tuyến L <span class="unit">(m, 1 chiều)</span></label>
+              <input id="inResL" type="number" inputmode="decimal" min="0" step="any" value="30" />
+            </div>
+            <div class="field">
+              <label for="inResDrop">Sụt áp cho phép <span class="unit">(%)</span></label>
+              <input id="inResDrop" type="number" inputmode="decimal" min="0.1" step="any" value="5" />
+              <div class="hint">Mặc định 5% cho mạch động lực/ổ cắm; mạch chiếu sáng nên ≤ 3% theo Phụ lục G IEC 60364-5-52.</div>
+            </div>
+            <div class="field">
+              <label>Vật liệu dây dẫn</label>
+              <div class="seg" id="segResMat">
+                <button type="button" data-resmat="Cu" aria-pressed="true">Đồng (Cu)</button>
+                <button type="button" data-resmat="Al" aria-pressed="false">Nhôm (Al)</button>
+              </div>
+              <div class="hint">γ thiết kế nhất quán toàn app: Cu = 44, Al = 28 m/Ω·mm² ở nhiệt độ vận hành ruột dẫn 70–90°C.</div>
+            </div>
+            <div class="field">
+              <label for="inResInsul">Loại cách điện</label>
+              <select id="inResInsul">
+                <option value="PVC" selected>PVC (dây CV/CVV — phổ biến dân dụng)</option>
+                <option value="XLPE">XLPE (dây CXV/AXV)</option>
+              </select>
+              <div class="hint">Quyết định bảng I<sub>z</sub> và hệ số k kiểm tra ngắn mạch.</div>
+            </div>
+            <div class="field">
+              <label for="inResMethod">Phương pháp lắp đặt (IEC 60364-5-52)</label>
+              <select id="inResMethod">
+                <option value="B1" selected>B1 — trong ống âm tường (mặc định)</option>
+                <option value="B2">B2 — trong ống nổi / máng cáp</option>
+                <option value="C">C — kẹp trực tiếp trên tường (đi nổi)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inResDerate">Hệ số giảm dòng (derating)</label>
+              <select id="inResDerate">
+                <option value="1" selected>1,00 — đi thoáng, ≤30°C</option>
+                <option value="0.9">0,90 — máng cáp / nhóm mạch</option>
+                <option value="0.85">0,85 — máng + nóng &gt;40°C</option>
+                <option value="0.8">0,80 — nhiều mạch chung, rất nóng</option>
+              </select>
+            </div>
+            <div class="field" id="resFldA">
+              <label for="inResP">Công suất tải P <span class="unit">(kW)</span></label>
+              <input id="inResP" type="number" inputmode="decimal" min="0" step="any" value="7" />
+              <div class="hint">Chế độ A: từ P tính ra dòng, tiết diện, MCB, N, PE.</div>
+            </div>
+            <div class="field" id="resFldB" style="display:none">
+              <label for="inResI">Dòng điện tải I <span class="unit">(A)</span></label>
+              <input id="inResI" type="number" inputmode="decimal" min="0" step="any" value="16" />
+              <div class="hint">Chế độ B: từ I tính ngược ra công suất, tiết diện, MCB, N, PE.</div>
+            </div>
+            <div class="field" id="resFldC1" style="display:none">
+              <label for="inResSize">Tiết diện dây hiện hữu <span class="unit">(mm²)</span></label>
+              <select id="inResSize">
+                <option value="1.5">1,5 mm²</option>
+                <option value="2.5" selected>2,5 mm²</option>
+                <option value="4">4 mm²</option>
+                <option value="6">6 mm²</option>
+                <option value="10">10 mm²</option>
+                <option value="16">16 mm²</option>
+                <option value="25">25 mm²</option>
+                <option value="35">35 mm²</option>
+              </select>
+              <div class="hint">Chế độ C: từ dây đang có tính ra I<sub>z</sub>, công suất tối đa, MCB tối đa.</div>
+            </div>
+            <div class="field" id="resFldC2" style="display:none">
+              <label for="inResPLoad">Tải dự kiến kiểm tra <span class="unit">(kW, để 0 nếu chưa có)</span></label>
+              <input id="inResPLoad" type="number" inputmode="decimal" min="0" step="any" value="3" />
+              <div class="hint">Nhập tải định nối vào dây hiện hữu để app kết luận dây có đủ không.</div>
+            </div>
+          </div>
+          <div class="result" id="resRes"></div>
+        </div>
+
         <div class="card">
           <h2>Thông tin báo cáo <span class="tag">GỬI ĐỐI TÁC / CHỦ ĐẦU TƯ</span></h2>
           <p class="desc">Điền thông tin công trình để đưa vào trang đầu của file Excel báo cáo. File xuất ra gồm: sheet Dashboard mở đầu (logo NGOCHIEUPC SOLAR, kết quả chính xem nhanh, mục lục và khung liên hệ tư vấn), sheet Báo cáo tổng hợp (thông tin công trình, tiêu chuẩn áp dụng, kết quả chính), sheet Chi tiết AC–DC kèm công thức và thay số, sheet Tủ tổng &amp; tuyến cáp về trạm, sheet Pin lưu trữ, Bảng tra nhanh và danh mục Tiêu chuẩn áp dụng — định dạng Times New Roman, tắt gridlines, khổ in A4.</p>
@@ -358,17 +461,18 @@
       <!-- ============ TAB: BẢNG TRA NHANH ============ -->
       <section class="panel" id="panel-quick" role="tabpanel">
         <div class="card">
-          <h2>Bảng tra nhanh 60 – 150 kW</h2>
+          <h2>Hệ 3 pha — công nghiệp · Bảng tra nhanh 60 – 150 kW</h2>
           <p class="desc" id="quickDesc"></p>
           <div class="tblwrap">
             <table id="quickTbl">
               <thead>
-                <tr><th>Công suất</th><th>I AC (A)</th><th>AC chọn (mm²)</th><th>I DC tổng (A)</th><th>DC tổng chọn (mm²)</th><th>DC 1 string (mm²)</th></tr>
+                <tr><th>Công suất</th><th>I AC (A)</th><th>AC Cu (mm²)</th><th>AC Al (mm²)</th><th>I DC tổng (A)</th><th>DC tổng Cu (mm²)</th><th>DC tổng Al (mm²)</th><th>DC 1 string (mm²)</th></tr>
               </thead>
               <tbody></tbody>
             </table>
           </div>
-          <p class="note">Bảng tự tính lại theo đúng thông số đang nhập ở tab Tính toán (γ, chiều dài, % sụt áp, giảm dòng, Isc). Cột DC tổng chỉ dùng khi có tủ combiner gom về một đường vào inverter; thực tế thi công theo string là chính.</p>
+          <p class="note" id="quickCond"></p>
+          <p class="note">Bảng tự tính lại theo đúng thông số đang nhập ở tab Tính toán (γ, chiều dài, % sụt áp, giảm dòng, Isc); cột AC và DC tổng trình bày <b>riêng cho đồng và nhôm</b> trên cùng một dòng tải để so sánh trực tiếp. Cột DC tổng chỉ dùng khi có tủ combiner gom về một đường vào inverter; thực tế thi công theo string là chính.</p>
         </div>
 
         <div class="card">
@@ -376,6 +480,20 @@
           <p class="desc" id="ampDesc">Tham khảo IEC 60364-5-52 / TCVN 7447-5-52: cáp Cu, cách điện PVC, 3 dây mang tải, phương pháp lắp đặt trong ống/máng, nhiệt độ môi trường 30°C, chưa áp hệ số giảm dòng. Khi nghiệm thu, tra lại bảng của đúng nhà sản xuất cáp.</p>
           <div class="ampgrid" id="ampGrid"></div>
           <p class="note">Cáp DC chuyên dụng solar (H1Z2Z2-K theo EN 50618 / IEC 62930, đi thoáng từng sợi): 4 mm² ≈ 55 A · 6 mm² ≈ 70 A · 10 mm² ≈ 98 A · 16 mm² ≈ 132 A. Đây là lý do string 14–18 A chỉ cần cáp 4–6 mm².</p>
+        </div>
+
+        <div class="card">
+          <h2>Hệ 1 pha — dân dụng · Bảng tra nhanh tiết diện 1,5 – 35 mm²</h2>
+          <p class="desc" id="resQuickDesc"></p>
+          <div class="tblwrap">
+            <table id="resQuickTbl">
+              <thead>
+                <tr><th>Tiết diện (mm²)</th><th>I<sub>z</sub> Cu (A)</th><th>P tối đa Cu (kW)</th><th>MCB Cu (A)</th><th>I<sub>z</sub> Al (A)</th><th>P tối đa Al (kW)</th><th>MCB Al (A)</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="note"><b>Bảng này tra theo điều kiện phát nóng</b> (I<sub>z</sub> theo IEC 60364-5-52, 2 dây mang dòng, đã nhân hệ số giảm dòng đang chọn ở phần dân dụng): công suất tối đa P = U × I<sub>z</sub> × cosφ / 1000 và MCB khuyến nghị là cỡ lớn nhất thỏa I<sub>n</sub> ≤ I<sub>z</sub> theo phối hợp bảo vệ IEC 60364-4-43. <b>Tuyến dài vẫn phải kiểm tra sụt áp ở mục Hệ dân dụng — 1 pha tại tab Tính toán</b>: dây đủ dòng nhưng dài quá vẫn sụt áp vượt mức cho phép. Dây nhôm chỉ có từ 16 mm² trở lên và bắt buộc cos chuyển đổi Cu–Al tại điểm nối.</p>
         </div>
       </section>
 
@@ -719,8 +837,9 @@
         return Infinity;
       }
 
-      function calcAC(P, U, cos, L, dropPct, gamma, derate, phase){
-        var t = acTable();
+      function tableFor(mat){ return mat === "Al" ? { sizes: SIZES_AL, amp: AMP_AL } : { sizes: SIZES, amp: AMP_AC }; }
+      function calcAC(P, U, cos, L, dropPct, gamma, derate, phase, mat){
+        var t = tableFor(mat || state.mat);
         var I = phase === 3 ? (P * 1000) / (Math.sqrt(3) * U * cos) : (P * 1000) / (U * cos);
         var dV = dropPct / 100 * U;
         var S = phase === 3 ? (Math.sqrt(3) * L * I * cos) / (gamma * dV) : (2 * L * I * cos) / (gamma * dV);
@@ -730,9 +849,9 @@
         var dVreal = phase === 3 ? (Math.sqrt(3) * L * I * cos) / (gamma * chosen) : (2 * L * I * cos) / (gamma * chosen);
         return { I: I, S: S, sDrop: sDrop, sHeat: sHeat, chosen: chosen, dropReal: dVreal / U * 100, ampChosen: t.amp[chosen] * derate };
       }
-      function calcDCtotal(P, Vmpp, L, dropPct, gamma, derate){
+      function calcDCtotal(P, Vmpp, L, dropPct, gamma, derate, mat){
         /* Đường tổng: đồng dùng bảng cáp solar đi thoáng; nhôm dùng bảng cáp Al điện lực */
-        var t = state.mat === "Al" ? { sizes: SIZES_AL, amp: AMP_AL_DC } : { sizes: SIZES_DC, amp: AMP_DC };
+        var t = (mat || state.mat) === "Al" ? { sizes: SIZES_AL, amp: AMP_AL_DC } : { sizes: SIZES_DC, amp: AMP_DC };
         var I = (P * 1000) / Vmpp;
         var dV = dropPct / 100 * Vmpp;
         var S = (2 * L * I) / (gamma * dV);
@@ -787,6 +906,7 @@
 
       var lastText = "";
       function compute(){
+        computeResidential();
         var P = num("inP"), gamma = num("inGamma"), derate = num("inDerate");
         var U = num("inUac"), cos = num("inCos"), Lac = num("inLac"), dropAc = num("inDropAc");
         var Vmpp = num("inVmpp"), Ldc = num("inLdc"), dropDc = num("inDropDc"), Isc = num("inIsc");
@@ -856,16 +976,20 @@
       }
 
       function renderQuick(curP, U, cos, Lac, dropAc, Vmpp, Ldc, dropDc, Isc, gamma, derate){
-        $("quickDesc").innerHTML = "Giả định đang dùng: vật liệu " + matName() + " · AC " + (state.phase === 3 ? "3 pha " : "1 pha ") + fmt(U, 0) + " V, cosφ " + String(cos).replace(".", ",") + ", dài " + fmt(Lac, 0) + " m, sụt " + String(dropAc).replace(".", ",") + "% · DC Vmpp " + fmt(Vmpp, 0) + " V, dài " + fmt(Ldc, 0) + " m, sụt " + String(dropDc).replace(".", ",") + "% · γ = " + fmt(gamma, 0) + " · giảm dòng " + String(derate).replace(".", ",") + " · Isc string " + String(Isc).replace(".", ",") + " A. Cột DC 1 string luôn theo cáp solar đồng mạ thiếc."
+        var gCu = state.mat === "Cu" ? gamma : 44, gAl = state.mat === "Al" ? gamma : 28;
+        $("quickDesc").innerHTML = "Giả định đang dùng: AC " + (state.phase === 3 ? "3 pha " : "1 pha ") + fmt(U, 0) + " V, cosφ " + String(cos).replace(".", ",") + ", dài " + fmt(Lac, 0) + " m, sụt " + String(dropAc).replace(".", ",") + "% · DC Vmpp " + fmt(Vmpp, 0) + " V, dài " + fmt(Ldc, 0) + " m, sụt " + String(dropDc).replace(".", ",") + "% · giảm dòng " + String(derate).replace(".", ",") + " · Isc string " + String(Isc).replace(".", ",") + " A. Tiết diện AC và DC tổng tính <b>riêng cho cáp đồng và cáp nhôm</b> trên cùng dòng tải; cột DC 1 string luôn theo cáp solar đồng mạ thiếc."
+        $("quickCond").innerHTML = "<b>Điều kiện của bảng 3 pha:</b> điện áp " + fmt(U, 0) + " V, cosφ " + String(cos).replace(".", ",") + " · cách điện " + $("inInsul").value + " — khả năng mang dòng tra bảng IEC 60364-5-52 / TCVN 7447-5-52 (3 dây mang tải, lắp đặt trong ống/máng) sau hệ số giảm dòng ×" + String(derate).replace(".", ",") + " · γ thiết kế ở 70–90°C: đồng 44, nhôm 28 m/Ω·mm² (cột của vật liệu đang chọn ở tab Tính toán dùng γ đang nhập " + fmt(gamma, 0) + "). Tiết diện chọn là giá trị lớn hơn giữa điều kiện sụt áp và phát nóng cho từng vật liệu."
         var powers = [60, 100, 115, 150], rows = "";
         for (var i = 0; i < powers.length; i++){
           var p = powers[i];
-          var a = calcAC(p, U, cos, Lac || 0, dropAc || 1, gamma, derate, state.phase);
-          var d = calcDCtotal(p, Vmpp, Ldc || 0, dropDc || 1.5, gamma, derate);
+          var aCu = calcAC(p, U, cos, Lac || 0, dropAc || 1, gCu, derate, state.phase, "Cu");
+          var aAl = calcAC(p, U, cos, Lac || 0, dropAc || 1, gAl, derate, state.phase, "Al");
+          var dCu = calcDCtotal(p, Vmpp, Ldc || 0, dropDc || 1.5, gCu, derate, "Cu");
+          var dAl = calcDCtotal(p, Vmpp, Ldc || 0, dropDc || 1.5, gAl, derate, "Al");
           var s = calcDCstring(Isc || 0, Vmpp, Ldc || 0, dropDc || 1.5, gammaString(gamma), derate);
           rows += "<tr" + (Math.abs(p - curP) < 0.001 ? ' class="hl"' : "") + ">" +
-            "<td><b>" + p + " kW</b></td><td class='num'>" + fmt(a.I, 1) + "</td><td class='num pick'>" + fmt(a.chosen, 1) + "</td>" +
-            "<td class='num'>" + fmt(d.I, 1) + "</td><td class='num pick'>" + fmt(d.chosen, 1) + "</td><td class='num pick'>" + fmt(s.chosen, 1) + "</td></tr>";
+            "<td><b>" + p + " kW</b></td><td class='num'>" + fmt(aCu.I, 1) + "</td><td class='num pick'>" + fmt(aCu.chosen, 1) + "</td><td class='num pick'>" + fmt(aAl.chosen, 1) + "</td>" +
+            "<td class='num'>" + fmt(dCu.I, 1) + "</td><td class='num pick'>" + fmt(dCu.chosen, 1) + "</td><td class='num pick'>" + fmt(dAl.chosen, 1) + "</td><td class='num pick'>" + fmt(s.chosen, 1) + "</td></tr>";
         }
         $("quickTbl").querySelector("tbody").innerHTML = rows;
       }
@@ -884,6 +1008,208 @@
           d.innerHTML = "<b>" + t.amp[s] + " A</b><span>" + String(s).replace(".", ",") + " mm²</span>";
           host.appendChild(d);
         });
+      }
+
+      /* ===== HỆ DÂN DỤNG 1 PHA — tính ngược theo công suất (A) / dòng điện (B) / tiết diện hiện hữu (C) =====
+         I_z tra bảng IEC 60364-5-52 / TCVN 7447-5-52: 2 dây mang dòng, theo cách điện (PVC/XLPE),
+         phương pháp lắp đặt (B1 ống âm tường / B2 ống nổi-máng / C kẹp trực tiếp) và vật liệu (Cu/Al, Al từ 16 mm²).
+         Kiểm chứng PVC B1 đồng: 1,5→15,5 A · 2,5→21 A · 4→28 A · 6→36 A · 10→50 A — khớp ví dụ chuẩn của đặc tả. */
+      var RES_SIZES = [1.5, 2.5, 4, 6, 10, 16, 25, 35];
+      var RES_IZ = {
+        PVC: {
+          B1: { Cu: {1.5:15.5, 2.5:21, 4:28, 6:36, 10:50, 16:68, 25:89, 35:110}, Al: {16:53, 25:70, 35:86} },
+          B2: { Cu: {1.5:15, 2.5:20, 4:27, 6:34, 10:46, 16:62, 25:80, 35:99}, Al: {16:49, 25:63, 35:78} },
+          C:  { Cu: {1.5:17.5, 2.5:24, 4:32, 6:41, 10:57, 16:76, 25:101, 35:125}, Al: {16:60, 25:79, 35:97} }
+        },
+        XLPE: {
+          B1: { Cu: {1.5:19.5, 2.5:26, 4:35, 6:45, 10:63, 16:85, 25:112, 35:138}, Al: {16:66, 25:87, 35:107} },
+          B2: { Cu: {1.5:18.5, 2.5:25, 4:34, 6:43, 10:59, 16:79, 25:104, 35:128}, Al: {16:61, 25:81, 35:99} },
+          C:  { Cu: {1.5:22, 2.5:30, 4:40, 6:51, 10:70, 16:94, 25:119, 35:147}, Al: {16:73, 25:93, 35:114} }
+        }
+      };
+      var MCB_RATINGS = [6, 10, 16, 20, 25, 32, 40, 50, 63];
+      var resState = { mode: "A", mat: "Cu" };
+      var resText = "", resData = null;
+      function resParams(){
+        return { U: num("inResU"), cos: num("inResCos"), L: num("inResL") || 0, drop: num("inResDrop") || 5,
+          insul: $("inResInsul").value, method: $("inResMethod").value, derate: num("inResDerate") || 1,
+          gamma: resState.mat === "Al" ? 28 : 44 };
+      }
+      function resIzRaw(size, mat, insul, method){ var t = RES_IZ[insul][method][mat]; return t[size]; }
+      function resIz(size, rp, mat){ var v = resIzRaw(size, mat || resState.mat, rp.insul, rp.method); return v == null ? NaN : v * rp.derate; }
+      function resSizesAvail(rp){ return RES_SIZES.filter(function(s){ return resIzRaw(s, resState.mat, rp.insul, rp.method) != null; }); }
+      function mcbAtLeast(I){ for (var i = 0; i < MCB_RATINGS.length; i++){ if (MCB_RATINGS[i] >= I - 1e-9) return MCB_RATINGS[i]; } return Infinity; }
+      function mcbAtMost(Iz){ var r = null; for (var i = 0; i < MCB_RATINGS.length; i++){ if (MCB_RATINGS[i] <= Iz + 1e-9) r = MCB_RATINGS[i]; } return r; }
+      function peReqSingle(S){ return S <= 16 ? S : (S <= 35 ? 16 : S / 2); }
+      function resMethodLbl(m){ return m === "B1" ? "B1 — ống âm tường" : (m === "B2" ? "B2 — ống nổi / máng cáp" : "C — kẹp trực tiếp trên tường"); }
+
+      function computeResidential(){
+        var rp = resParams();
+        if (!($("resRes"))) return;
+        if (!(rp.U > 0) || !(rp.cos > 0)) { renderResQuick(); return; }
+        var Ik = num("inIk") || 0, tk = num("inTk"); if (!(tk > 0)) tk = 0.1;
+        var k = kFactor(resState.mat, rp.insul);
+        var avail = resSizesAvail(rp);
+        var matLbl = resState.mat === "Al" ? "Nhôm (Al)" : "Đồng (Cu)";
+        var condTxt = matLbl + " · " + rp.insul + " · " + resMethodLbl(rp.method) + " · γ = " + rp.gamma + " (70–90°C) · giảm dòng ×" + String(rp.derate).replace(".", ",");
+        var h = '<div class="rrow"><span class="k">Điều kiện tính</span><span class="v" style="white-space:normal;text-align:right">' + condTxt + '</span></div>';
+        var dVallow = rp.drop / 100 * rp.U;
+        function scStep(chosen){
+          if (Ik > 0) {
+            var sMin = scMin(Ik, tk, k);
+            return "Bước 6 (tiếp) — Ngắn mạch đoạn nhiệt (IEC 60364-4-43): S tối thiểu = Ik × √t / k = " + fmt(Ik * 1000, 0) + " × √" + String(tk).replace(".", ",") + " / " + k + " = " + fmt(sMin, 1) + " mm² (Ik = " + fmt(Ik, 1) + " kA, t = " + String(tk).replace(".", ",") + " s, k = " + k + " cho " + (resState.mat === "Al" ? "Al" : "Cu") + "/" + rp.insul + " — Ik và t lấy từ ô nhập dùng chung ở phần công nghiệp phía trên). Cáp chọn " + fmt(chosen, 1) + " mm² → " + (chosen >= sMin - 1e-9 ? "ĐẠT" : "KHÔNG ĐẠT — phải tăng tiết diện lên tối thiểu " + fmt(sMin, 1) + " mm² hoặc giảm thời gian cắt của thiết bị bảo vệ");
+          }
+          return "Bước 6 (tiếp) — Ngắn mạch đoạn nhiệt (IEC 60364-4-43): CHƯA KIỂM TRA ĐƯỢC vì chưa nhập Ik ở phần công nghiệp phía trên (ô “Dòng ngắn mạch tại điểm đấu nối Ik”). Khi có Ik, app áp dụng S ≥ Ik × √t / k với k = " + k + " (" + (resState.mat === "Al" ? "Al" : "Cu") + "/" + rp.insul + "), t đang để " + String(tk).replace(".", ",") + " s.";
+        }
+
+        if (resState.mode === "A" || resState.mode === "B") {
+          var IB, P;
+          if (resState.mode === "A") { P = num("inResP"); if (!(P > 0)) { $("resRes").innerHTML = h + '<div class="status warn show">Nhập công suất tải P (kW) để tính.</div>'; resData = null; renderResQuick(); return; } IB = P * 1000 / (rp.U * rp.cos); }
+          else { IB = num("inResI"); if (!(IB > 0)) { $("resRes").innerHTML = h + '<div class="status warn show">Nhập dòng điện tải I (A) để tính.</div>'; resData = null; renderResQuick(); return; } P = rp.U * IB * rp.cos / 1000; }
+          var S = dVallow > 0 ? (2 * rp.L * IB * rp.cos) / (rp.gamma * dVallow) : 0;
+          var sDrop = roundUp(S, avail);
+          var mcb = mcbAtLeast(IB);
+          var needIz = isFinite(mcb) ? mcb : IB;
+          var sHeat = null;
+          for (var i = 0; i < avail.length; i++){ if (resIz(avail[i], rp) >= needIz - 1e-9) { sHeat = avail[i]; break; } }
+          var over = sHeat === null;
+          var chosen = over ? avail[avail.length - 1] : Math.max(sDrop, sHeat);
+          var izCh = resIz(chosen, rp);
+          var dropRealV = chosen > 0 ? (2 * rp.L * IB * rp.cos) / (rp.gamma * chosen) : 0;
+          var dropReal = dropRealV / rp.U * 100;
+          var pe = peReqSingle(chosen);
+          var heatDriven = !over && sHeat > sDrop;
+          var modeLbl = resState.mode === "A" ? "Theo công suất" : "Theo dòng điện";
+          if (resState.mode === "A") h += '<div class="formula wrap">Bước 1 — Dòng tải: I = P × 1000 / (U × cosφ) = ' + fmt(P * 1000, 0) + ' / (' + fmt(rp.U, 0) + ' × ' + String(rp.cos).replace(".", ",") + ') = ' + fmt(IB, 1) + ' A (công suất tương ứng ' + fmt(P, 2) + ' kW).</div>';
+          else h += '<div class="formula wrap">Bước 1 — Công suất tương ứng: P = U × I × cosφ / 1000 = ' + fmt(rp.U, 0) + ' × ' + fmt(IB, 1) + ' × ' + String(rp.cos).replace(".", ",") + ' / 1000 = ' + fmt(P, 2) + ' kW (dòng tải I<sub>B</sub> = ' + fmt(IB, 1) + ' A).</div>';
+          h += '<div class="formula wrap">Bước 2 — Tiết diện theo sụt áp: ΔV cho phép = ' + String(rp.drop).replace(".", ",") + '% × ' + fmt(rp.U, 0) + ' = ' + fmt(dVallow, 1) + ' V · S = 2 × L × I × cosφ / (γ × ΔV) = 2 × ' + fmt(rp.L, 0) + ' × ' + fmt(IB, 1) + ' × ' + String(rp.cos).replace(".", ",") + ' / (' + rp.gamma + ' × ' + fmt(dVallow, 1) + ') = ' + fmt(S, 2) + ' mm² → làm tròn lên cỡ dân dụng ' + fmt(sDrop, 1) + ' mm² (hệ số 2 cho dây đi và dây về của mạch 1 pha).</div>';
+          h += '<div class="formula wrap">Bước 3 — Tiết diện theo phát nóng: MCB chọn sơ bộ là cỡ nhỏ nhất ≥ I<sub>B</sub> = ' + (isFinite(mcb) ? fmt(mcb, 0) + ' A' : 'vượt 63 A (ngoài dải MCB dân dụng)') + ' nên yêu cầu I<sub>z</sub> ≥ ' + fmt(needIz, 1) + ' A theo bảng IEC 60364-5-52 (2 dây mang dòng, ' + resMethodLbl(rp.method) + ', ' + rp.insul + ', sau giảm dòng ×' + String(rp.derate).replace(".", ",") + ')' + (over ? ' → ngay cả cỡ lớn nhất ' + fmt(chosen, 1) + ' mm² (I<sub>z</sub> = ' + fmt(izCh, 1) + ' A) cũng không đủ.' : ' → cỡ nhỏ nhất đạt là ' + fmt(sHeat, 1) + ' mm² (I<sub>z</sub> = ' + fmt(resIz(sHeat, rp), 1) + ' A).') + '</div>';
+          h += '<div class="big"><span class="k">TIẾT DIỆN CHỌN — BƯỚC 4</span><span class="v">' + fmt(chosen, 1) + ' <small>mm²</small></span></div>';
+          h += '<div class="rrow"><span class="k">Cỡ chọn = max(theo sụt áp ' + fmt(sDrop, 1) + ' ; theo phát nóng ' + (over ? "vượt bảng" : fmt(sHeat, 1)) + ')</span><span class="v">' + fmt(chosen, 1) + ' mm²</span></div>';
+          if (heatDriven) h += '<div class="status warn show">Tiêu chí quyết định: <b>phát nóng / phối hợp bảo vệ</b> — cỡ theo sụt áp (' + fmt(sDrop, 1) + ' mm²) có I<sub>z</sub> nhỏ hơn định mức MCB ' + fmt(mcb, 0) + ' A nên phải tăng lên ' + fmt(chosen, 1) + ' mm² để thỏa I<sub>n</sub> ≤ I<sub>z</sub>.</div>';
+          else if (!over) h += '<div class="status ok show">Tiêu chí quyết định: <b>' + (sDrop > sHeat ? "sụt áp" : "cả hai tiêu chí ngang nhau") + '</b>.</div>';
+          h += '<div class="formula wrap">Bước 5 — Phối hợp bảo vệ &amp; dây N, PE: I<sub>B</sub> = ' + fmt(IB, 1) + ' A ≤ I<sub>n</sub> = ' + (isFinite(mcb) ? fmt(mcb, 0) + ' A' : '—') + ' ≤ I<sub>z</sub> = ' + fmt(izCh, 1) + ' A ' + (!over && isFinite(mcb) && mcb <= izCh + 1e-9 ? '✓ ĐẠT' : '✗ CHƯA ĐẠT') + ' (IEC 60364-4-43; MCB theo IEC 60898, cỡ chuẩn 6/10/16/20/25/32/40/50/63 A) · Dây trung tính N = tiết diện pha = ' + fmt(chosen, 1) + ' mm² (mạch 1 pha dòng trung tính bằng dòng pha) · Dây PE theo Bảng 54.2 IEC 60364-5-54: S = ' + fmt(chosen, 1) + ' mm² ' + (chosen <= 16 ? '(≤ 16 nên PE = S)' : '(16 &lt; S ≤ 35 nên PE = 16)') + ' → PE = ' + fmt(pe, 1) + ' mm².</div>';
+          h += '<div class="rrow"><span class="k">MCB chọn (IEC 60898)</span><span class="v">' + (isFinite(mcb) ? fmt(mcb, 0) + ' A' : 'vượt 63 A — tách mạch') + '</span></div>';
+          h += '<div class="rrow"><span class="k">Dây pha / N / PE</span><span class="v">' + fmt(chosen, 1) + ' / ' + fmt(chosen, 1) + ' / ' + fmt(pe, 1) + ' mm²</span></div>';
+          h += '<div class="formula wrap">Bước 6 — Kiểm tra lại: sụt áp thực tế ΔV = 2 × L × I × cosφ / (γ × S) = 2 × ' + fmt(rp.L, 0) + ' × ' + fmt(IB, 1) + ' × ' + String(rp.cos).replace(".", ",") + ' / (' + rp.gamma + ' × ' + fmt(chosen, 1) + ') = ' + fmt(dropRealV, 2) + ' V = ' + fmt(dropReal, 2) + '% so với mức cho phép ' + String(rp.drop).replace(".", ",") + '% → ' + (dropReal <= rp.drop + 1e-9 ? 'ĐẠT' : 'KHÔNG ĐẠT') + ' · Khả năng mang dòng I<sub>z</sub> = ' + fmt(izCh, 1) + ' A so với I<sub>B</sub> = ' + fmt(IB, 1) + ' A → ' + (izCh >= IB - 1e-9 ? 'ĐẠT' : 'KHÔNG ĐẠT') + '.</div>';
+          h += '<div class="formula wrap">' + scStep(chosen) + '</div>';
+          var rec;
+          if (!isFinite(mcb)) rec = "Dòng tải vượt cỡ MCB dân dụng lớn nhất (63 A): tách tải thành nhiều mạch riêng, mỗi mạch một MCB — không gộp chung một tuyến dây.";
+          else if (IB >= 32) rec = "Tải lớn: đi mạch riêng từ tủ điện cho tải này (bếp từ, bình nóng lạnh, điều hòa công suất lớn), không chung ổ cắm với tải khác; mạch ổ cắm/bếp/bình nóng lạnh nên có RCD 30 mA.";
+          else if (IB <= 10) rec = "Tải nhỏ (chiếu sáng, ổ cắm nhẹ): nếu đây là mạch chiếu sáng, nên giảm sụt áp cho phép xuống 3% theo Phụ lục G IEC 60364-5-52 rồi tính lại.";
+          else rec = "Mạch tải trung bình: lắp RCD 30 mA cho khu vực ẩm ướt (bếp, nhà tắm, sân, máy giặt); siết chặt đầu nối và kiểm tra phát nóng sau 30–60 phút tải cao.";
+          if (resState.mat === "Al") rec += " Dây nhôm chỉ dùng từ 16 mm² cho tuyến nguồn tổng, bắt buộc cos chuyển đổi Cu–Al (bimetal), mỡ chống oxy hóa và siết lại sau 1–2 tuần.";
+          if (over) h += '<div class="status bad show">⚠ Ngay cả cỡ dân dụng lớn nhất (35 mm²) cũng không mang đủ dòng sau giảm dòng — phải tách tải thành nhiều mạch, đi song song hoặc chuyển sang tính theo hệ công nghiệp. ' + rec + '</div>';
+          else h += '<div class="status ok show"><b>Khuyến nghị:</b> ' + rec + '</div>';
+          h += '<div class="basis"><b>Căn cứ:</b> công thức mạch 1 pha 2 dây (đi + về); phát nóng &amp; I<sub>z</sub> theo <b>IEC 60364-5-52 / TCVN 7447-5-52</b> đúng phương pháp lắp đặt và cách điện đã chọn; phối hợp bảo vệ I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> theo <b>IEC 60364-4-43</b>, MCB dân dụng theo <b>IEC 60898</b>; dây N bằng tiết diện pha, dây PE theo <b>Bảng 54.2 IEC 60364-5-54</b>; giới hạn sụt áp theo Phụ lục G IEC 60364-5-52 (5% mạch động lực, 3% mạch chiếu sáng tính từ điểm đấu nối).</div>';
+          resData = { mode: resState.mode, modeLabel: modeLbl, rp: rp, IB: IB, P: P, S: S, sDrop: sDrop, sHeat: sHeat, chosen: chosen, mcb: mcb, pe: pe, izCh: izCh, dropReal: dropReal, rec: rec,
+            dash: ["Hệ dân dụng 1 pha — " + modeLbl.toLowerCase(), fmt(chosen, 1) + " mm² · MCB " + (isFinite(mcb) ? fmt(mcb, 0) + " A" : "—"), "Dòng " + fmt(IB, 1) + " A · " + fmt(P, 2) + " kW · sụt áp thực tế " + fmt(dropReal, 2) + "%"],
+            xlsxRows: [
+              ["Chế độ tính", modeLbl + " — " + condTxt],
+              ["Điện áp U (V) / cosφ", rp.U + " V / " + rp.cos],
+              ["Chiều dài tuyến (m) / sụt áp cho phép (%)", rp.L + " m / " + rp.drop + "%"],
+              ["Bước 1 — " + (resState.mode === "A" ? "Dòng tải I = P·1000/(U·cosφ) (A)" : "Công suất P = U·I·cosφ/1000 (kW)"), resState.mode === "A" ? Math.round(IB * 10) / 10 : Math.round(P * 100) / 100],
+              ["Bước 2 — Tiết diện theo sụt áp (mm²)", "S = 2·L·I·cosφ/(γ·ΔV) → cỡ " + sDrop, Math.round(S * 100) / 100],
+              ["Bước 3 — Tiết diện theo phát nóng (mm²)", "I_z ≥ I_n MCB — IEC 60364-5-52, 2 dây mang dòng, " + resMethodLbl(rp.method) + ", " + rp.insul, over ? "Vượt 35 mm²" : sHeat],
+              ["Bước 4 — TIẾT DIỆN CHỌN (mm²)", "max(sụt áp, phát nóng)", chosen],
+              ["Bước 5 — MCB (A)", "I_B ≤ I_n ≤ I_z — IEC 60364-4-43, MCB IEC 60898", isFinite(mcb) ? mcb : "Vượt 63 A"],
+              ["Dây trung tính N (mm²)", "= tiết diện pha (mạch 1 pha)", chosen],
+              ["Dây PE (mm²)", "Bảng 54.2 IEC 60364-5-54", pe],
+              ["Bước 6 — Sụt áp thực tế (%)", "ΔV = 2·L·I·cosφ/(γ·S)", Math.round(dropReal * 100) / 100],
+              ["Khả năng mang dòng I_z của cáp chọn (A)", "Sau giảm dòng ×" + rp.derate, Math.round(izCh * 10) / 10],
+              ["Khuyến nghị", rec]
+            ] };
+          resText = "\n— HỆ DÂN DỤNG 1 PHA (" + modeLbl + ", " + condTxt + ", U " + fmt(rp.U, 0) + " V, cosφ " + String(rp.cos).replace(".", ",") + ", L " + fmt(rp.L, 0) + " m, sụt áp cho phép " + String(rp.drop).replace(".", ",") + "%):\n" +
+            "  Dòng tải: " + fmt(IB, 1) + " A (" + fmt(P, 2) + " kW) | Tiết diện theo sụt áp: " + fmt(S, 2) + " mm² | Theo phát nóng: " + (over ? "vượt bảng" : fmt(sHeat, 1) + " mm²") + "\n" +
+            "  => CHỌN: " + fmt(chosen, 1) + " mm² | MCB " + (isFinite(mcb) ? fmt(mcb, 0) + " A" : "vượt 63 A") + " | N " + fmt(chosen, 1) + " · PE " + fmt(pe, 1) + " mm² | Sụt áp thực tế: " + fmt(dropReal, 2) + "%";
+        } else {
+          /* Chế độ C — theo tiết diện dây hiện hữu */
+          var Sex = num("inResSize"), Pload = num("inResPLoad") || 0;
+          var izE = resIz(Sex, rp);
+          if (!isFinite(izE)) {
+            h += '<div class="status bad show">⚠ Dây nhôm không dùng ở tiết diện dưới 16 mm² (không có trong bảng IEC cho mạch dân dụng và mối nối nhỏ rất dễ lỏng, oxy hóa) — chọn tiết diện từ 16 mm² hoặc chuyển vật liệu sang đồng.</div>';
+            resData = { mode: "C", modeLabel: "Theo tiết diện dây hiện hữu", rp: rp, dash: null, xlsxRows: [["Chế độ tính", "Theo tiết diện dây hiện hữu — " + condTxt], ["Tiết diện hiện hữu (mm²)", Sex], ["Kết luận", "Nhôm không dùng dưới 16 mm² — chọn lại tiết diện hoặc vật liệu"]] };
+            resText = "";
+            $("resRes").innerHTML = h; renderResQuick(); return;
+          }
+          var rawE = resIzRaw(Sex, resState.mat, rp.insul, rp.method);
+          var Pmax = rp.U * izE * rp.cos / 1000;
+          var mcbMax = mcbAtMost(izE);
+          var peC = peReqSingle(Sex);
+          h += '<div class="formula wrap">Bước 1 — Khả năng mang dòng của dây hiện hữu: I<sub>z</sub> = ' + fmt(rawE, 1) + ' A (bảng IEC 60364-5-52, 2 dây mang dòng, ' + resMethodLbl(rp.method) + ', ' + rp.insul + ') × hệ số giảm dòng ' + String(rp.derate).replace(".", ",") + ' = ' + fmt(izE, 1) + ' A.</div>';
+          h += '<div class="formula wrap">Bước 2 — Công suất tối đa &amp; MCB tối đa: P tối đa = U × I<sub>z</sub> × cosφ / 1000 = ' + fmt(rp.U, 0) + ' × ' + fmt(izE, 1) + ' × ' + String(rp.cos).replace(".", ",") + ' / 1000 = ' + fmt(Pmax, 2) + ' kW · MCB tối đa là cỡ chuẩn lớn nhất thỏa I<sub>n</sub> ≤ I<sub>z</sub> = ' + (mcbMax ? fmt(mcbMax, 0) + ' A' : 'nhỏ hơn cỡ 6 A — dây quá nhỏ để bảo vệ bằng MCB chuẩn') + ' (IEC 60364-4-43).</div>';
+          h += '<div class="big"><span class="k">DÂY HIỆN HỮU ' + fmt(Sex, 1) + ' mm² — MANG TỐI ĐA</span><span class="v">' + fmt(Pmax, 2) + ' <small>kW</small></span></div>';
+          h += '<div class="rrow"><span class="k">MCB tối đa được phép</span><span class="v">' + (mcbMax ? fmt(mcbMax, 0) + ' A' : '—') + '</span></div>';
+          h += '<div class="rrow"><span class="k">Dây N đi kèm / PE yêu cầu</span><span class="v">N ' + fmt(Sex, 1) + ' · PE ' + fmt(peC, 1) + ' mm²</span></div>';
+          var Iload = 0, dropC = 0, Lmax = 0, passC = null, recC = "";
+          if (Pload > 0) {
+            Iload = Pload * 1000 / (rp.U * rp.cos);
+            var dropCV = (2 * rp.L * Iload * rp.cos) / (rp.gamma * Sex);
+            dropC = dropCV / rp.U * 100;
+            Lmax = (dVallow * rp.gamma * Sex) / (2 * Iload * rp.cos);
+            var okI = Iload <= izE + 1e-9, okV = dropC <= rp.drop + 1e-9;
+            passC = okI && okV;
+            h += '<div class="formula wrap">Bước 3 — Dòng của tải dự kiến: I = P × 1000 / (U × cosφ) = ' + fmt(Pload * 1000, 0) + ' / (' + fmt(rp.U, 0) + ' × ' + String(rp.cos).replace(".", ",") + ') = ' + fmt(Iload, 1) + ' A so với I<sub>z</sub> = ' + fmt(izE, 1) + ' A → ' + (okI ? 'ĐẠT (còn dư ' + fmt(izE - Iload, 1) + ' A)' : 'KHÔNG ĐẠT — quá dòng ' + fmt(Iload - izE, 1) + ' A') + '.</div>';
+            h += '<div class="formula wrap">Bước 4 — Sụt áp tại tải dự kiến &amp; chiều dài tối đa: ΔV = 2 × L × I × cosφ / (γ × S) = 2 × ' + fmt(rp.L, 0) + ' × ' + fmt(Iload, 1) + ' × ' + String(rp.cos).replace(".", ",") + ' / (' + rp.gamma + ' × ' + fmt(Sex, 1) + ') = ' + fmt(dropCV, 2) + ' V = ' + fmt(dropC, 2) + '% so với mức cho phép ' + String(rp.drop).replace(".", ",") + '% → ' + (okV ? 'ĐẠT' : 'KHÔNG ĐẠT') + ' · L tối đa để sụt áp không vượt mức cho phép: L<sub>max</sub> = ΔV<sub>cp</sub> × γ × S / (2 × I × cosφ) = ' + fmt(dVallow, 1) + ' × ' + rp.gamma + ' × ' + fmt(Sex, 1) + ' / (2 × ' + fmt(Iload, 1) + ' × ' + String(rp.cos).replace(".", ",") + ') = ' + fmt(Lmax, 1) + ' m (tuyến đang xét dài ' + fmt(rp.L, 0) + ' m).</div>';
+            if (passC) recC = "Dây hiện hữu đủ cho tải dự kiến cả về mang dòng và sụt áp — giữ nguyên dây, MCB không lắp lớn hơn " + (mcbMax ? fmt(mcbMax, 0) + " A" : "mức cho phép") + ".";
+            else if (!okI) {
+              var sNeed = null, needMcb = mcbAtLeast(Iload), needIzC = isFinite(needMcb) ? needMcb : Iload;
+              var sDropC = roundUp((2 * rp.L * Iload * rp.cos) / (rp.gamma * dVallow), avail);
+              for (var ci = 0; ci < avail.length; ci++){ if (resIz(avail[ci], rp) >= needIzC - 1e-9) { sNeed = Math.max(avail[ci], sDropC); break; } }
+              recC = "Dây hiện hữu KHÔNG đủ dòng cho tải dự kiến" + (sNeed ? " — khuyến nghị thay lên " + fmt(sNeed, 1) + " mm² với MCB " + (isFinite(needMcb) ? fmt(needMcb, 0) + " A" : "phù hợp") + " (tính lại đầy đủ ở chế độ Theo dòng điện)" : " — tải vượt dải dân dụng 35 mm², tách thành nhiều mạch riêng") + ", hoặc tách tải thành hai mạch độc lập.";
+            } else recC = "Dây đủ dòng nhưng sụt áp vượt mức cho phép ở chiều dài hiện tại — tăng tiết diện lên cấp tiếp theo, rút ngắn tuyến (dời tủ điện/nguồn lại gần tải) hoặc giữ chiều dài ≤ " + fmt(Lmax, 1) + " m.";
+            h += passC
+              ? '<div class="status ok show">✓ Kết luận: dây ' + fmt(Sex, 1) + ' mm² hiện hữu <b>ĐỦ</b> cho tải ' + fmt(Pload, 2) + ' kW (dòng ' + fmt(Iload, 1) + ' A ≤ I<sub>z</sub> ' + fmt(izE, 1) + ' A, sụt áp ' + fmt(dropC, 2) + '% ≤ ' + String(rp.drop).replace(".", ",") + '%). ' + recC + '</div>'
+              : '<div class="status bad show">⚠ Kết luận: dây ' + fmt(Sex, 1) + ' mm² hiện hữu <b>KHÔNG ĐỦ</b> cho tải ' + fmt(Pload, 2) + ' kW. ' + recC + '</div>';
+          } else {
+            h += '<div class="status warn show">Chưa nhập tải dự kiến — nhập công suất tải định nối vào dây này ở ô “Tải dự kiến kiểm tra” để app kết luận dây có đủ không, kèm sụt áp thực tế và chiều dài tối đa cho phép.</div>';
+            recC = "Nhập tải dự kiến để kết luận đủ/không đủ; trước mắt không lắp MCB lớn hơn " + (mcbMax ? fmt(mcbMax, 0) + " A" : "mức cho phép") + " cho dây này.";
+          }
+          h += '<div class="formula wrap">Bước 5 — Dây N &amp; PE cho tuyến hiện hữu: N = tiết diện pha = ' + fmt(Sex, 1) + ' mm² (mạch 1 pha) · PE theo Bảng 54.2 IEC 60364-5-54: S = ' + fmt(Sex, 1) + ' mm² ' + (Sex <= 16 ? '(≤ 16 nên PE = S)' : '(16 &lt; S ≤ 35 nên PE = 16)') + ' → PE yêu cầu ' + fmt(peC, 1) + ' mm² — đối chiếu với PE thực tế đã đi kèm tuyến.</div>';
+          h += '<div class="formula wrap">' + scStep(Sex) + '</div>';
+          h += '<div class="basis"><b>Căn cứ:</b> I<sub>z</sub> theo <b>IEC 60364-5-52 / TCVN 7447-5-52</b> (2 dây mang dòng, đúng phương pháp lắp đặt &amp; cách điện); công suất tối đa P = U·I<sub>z</sub>·cosφ; MCB tối đa theo phối hợp I<sub>n</sub> ≤ I<sub>z</sub> của <b>IEC 60364-4-43</b> (MCB IEC 60898); sụt áp mạch 2 dây và L<sub>max</sub> suy ngược từ cùng công thức sụt áp; PE theo <b>Bảng 54.2 IEC 60364-5-54</b>. Lưu ý: kết luận chỉ đúng với dây còn tốt — dây cũ phải đo cách điện và kiểm tra mối nối trước khi tăng tải.</div>';
+          resData = { mode: "C", modeLabel: "Theo tiết diện dây hiện hữu", rp: rp, Sex: Sex, izE: izE, Pmax: Pmax, mcbMax: mcbMax, Iload: Iload, dropC: dropC, Lmax: Lmax, passC: passC, rec: recC,
+            dash: ["Hệ dân dụng 1 pha — dây hiện hữu " + fmt(Sex, 1) + " mm²", "Mang tối đa " + fmt(Pmax, 2) + " kW · MCB tối đa " + (mcbMax ? fmt(mcbMax, 0) + " A" : "—"), Pload > 0 ? "Tải dự kiến " + fmt(Pload, 2) + " kW — " + (passC ? "đủ" : "không đủ") : "Chưa nhập tải dự kiến"],
+            xlsxRows: [
+              ["Chế độ tính", "Theo tiết diện dây hiện hữu — " + condTxt],
+              ["Điện áp U (V) / cosφ", rp.U + " V / " + rp.cos],
+              ["Chiều dài tuyến (m) / sụt áp cho phép (%)", rp.L + " m / " + rp.drop + "%"],
+              ["Bước 1 — I_z của dây hiện hữu (A)", "IEC 60364-5-52, 2 dây mang dòng, " + resMethodLbl(rp.method) + ", " + rp.insul + ", sau giảm dòng ×" + rp.derate, Math.round(izE * 10) / 10],
+              ["Bước 2 — Công suất tối đa (kW)", "P = U·I_z·cosφ/1000", Math.round(Pmax * 100) / 100],
+              ["MCB tối đa (A)", "I_n ≤ I_z — IEC 60364-4-43, MCB IEC 60898", mcbMax || "—"],
+              ["Dây N / PE yêu cầu (mm²)", "N = tiết diện pha; PE theo Bảng 54.2 IEC 60364-5-54", "N " + Sex + " / PE " + peC],
+              ["Bước 3 — Dòng tải dự kiến (A)", Pload > 0 ? "I = P·1000/(U·cosφ), P = " + Pload + " kW" : "Chưa nhập tải dự kiến", Pload > 0 ? Math.round(Iload * 10) / 10 : "—"],
+              ["Bước 4 — Sụt áp thực tế tại tải dự kiến (%)", Pload > 0 ? "ΔV = 2·L·I·cosφ/(γ·S)" : "—", Pload > 0 ? Math.round(dropC * 100) / 100 : "—"],
+              ["Chiều dài tối đa L_max (m)", Pload > 0 ? "L_max = ΔV_cp·γ·S/(2·I·cosφ)" : "—", Pload > 0 ? Math.round(Lmax * 10) / 10 : "—"],
+              ["Kết luận dây hiện hữu", Pload > 0 ? (passC ? "ĐỦ cho tải dự kiến" : "KHÔNG ĐỦ cho tải dự kiến") : "Chưa kết luận — chưa nhập tải", recC]
+            ] };
+          resText = "\n— HỆ DÂN DỤNG 1 PHA (dây hiện hữu " + fmt(Sex, 1) + " mm², " + condTxt + ", U " + fmt(rp.U, 0) + " V, cosφ " + String(rp.cos).replace(".", ",") + ", L " + fmt(rp.L, 0) + " m):\n" +
+            "  I_z: " + fmt(izE, 1) + " A | Công suất tối đa: " + fmt(Pmax, 2) + " kW | MCB tối đa: " + (mcbMax ? fmt(mcbMax, 0) + " A" : "—") + (Pload > 0 ? "\n  Tải dự kiến " + fmt(Pload, 2) + " kW (" + fmt(Iload, 1) + " A): sụt áp thực tế " + fmt(dropC, 2) + "%, L_max " + fmt(Lmax, 1) + " m → " + (passC ? "ĐỦ" : "KHÔNG ĐỦ") : "");
+        }
+        $("resRes").innerHTML = h;
+        renderResQuick();
+      }
+
+      /* Bảng tra nhanh dân dụng 1 pha — liên kết U, cosφ, cách điện, phương pháp lắp đặt, giảm dòng với phần dân dụng ở tab Tính toán */
+      function renderResQuick(){
+        var host = $("resQuickTbl");
+        if (!host) return;
+        var rp = resParams();
+        if (!(rp.U > 0) || !(rp.cos > 0)) return;
+        $("resQuickDesc").innerHTML = "Điều kiện đang liên kết với mục Hệ dân dụng — 1 pha ở tab Tính toán: U = " + fmt(rp.U, 0) + " V · cosφ " + String(rp.cos).replace(".", ",") + " · cách điện " + rp.insul + " · phương pháp " + resMethodLbl(rp.method) + " · hệ số giảm dòng ×" + String(rp.derate).replace(".", ",") + " · vật liệu trình bày riêng đồng / nhôm. Đổi bất kỳ thông số nào ở phần dân dụng là bảng này cập nhật theo.";
+        var rows = "";
+        RES_SIZES.forEach(function(s){
+          function cell(mat){
+            var raw = resIzRaw(s, mat, rp.insul, rp.method);
+            if (raw == null) return "<td class='num'>—</td><td class='num'>—</td><td class='num'>—</td>";
+            var iz = raw * rp.derate;
+            var pmax = rp.U * iz * rp.cos / 1000;
+            var m = mcbAtMost(iz);
+            return "<td class='num'>" + fmt(iz, 1) + "</td><td class='num'>" + fmt(pmax, 2) + "</td><td class='num pick'>" + (m ? fmt(m, 0) : "—") + "</td>";
+          }
+          rows += "<tr><td><b>" + String(s).replace(".", ",") + "</b></td>" + cell("Cu") + cell("Al") + "</tr>";
+        });
+        host.querySelector("tbody").innerHTML = rows;
       }
 
       /* ===== TỦ ĐIỆN TỔNG ===== */
@@ -1435,6 +1761,30 @@
         $(id).addEventListener("change", computeBattery);
       });
 
+      /* Hệ dân dụng 1 pha: chọn chế độ tính ngược A/B/C và vật liệu riêng */
+      $("segResMode").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){
+          resState.mode = b.getAttribute("data-resmode");
+          $("segResMode").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          $("resFldA").style.display = resState.mode === "A" ? "" : "none";
+          $("resFldB").style.display = resState.mode === "B" ? "" : "none";
+          $("resFldC1").style.display = resState.mode === "C" ? "" : "none";
+          $("resFldC2").style.display = resState.mode === "C" ? "" : "none";
+          computeResidential();
+        });
+      });
+      $("segResMat").querySelectorAll("button").forEach(function(b){
+        b.addEventListener("click", function(){
+          resState.mat = b.getAttribute("data-resmat");
+          $("segResMat").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          computeResidential();
+        });
+      });
+      ["inResU","inResCos","inResL","inResDrop","inResInsul","inResMethod","inResDerate","inResP","inResI","inResSize","inResPLoad"].forEach(function(id){
+        $(id).addEventListener("input", computeResidential);
+        $(id).addEventListener("change", computeResidential);
+      });
+
       /* Đồng bộ công suất inverter giữa tab Tính toán và tab Tủ điện tổng */
       $("inP").addEventListener("input", function(){ $("inInvP").value = $("inP").value; });
       $("inInvP").addEventListener("input", function(){ $("inP").value = $("inInvP").value; compute(); });
@@ -1480,11 +1830,11 @@
         compute();
         function done(){ toast("✓ Đã sao chép kết quả — dán vào Zalo/ghi chú đều được."); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lastText + cabText + batText).then(done, function(){ fallback(); });
+          navigator.clipboard.writeText(lastText + cabText + batText + resText).then(done, function(){ fallback(); });
         } else { fallback(); }
         function fallback(){
           var ta = document.createElement("textarea");
-          ta.value = lastText + cabText + batText; ta.style.position = "fixed"; ta.style.opacity = "0";
+          ta.value = lastText + cabText + batText + resText; ta.style.position = "fixed"; ta.style.opacity = "0";
           document.body.appendChild(ta); ta.select();
           try { document.execCommand("copy"); done(); } catch(e){ toast("Không sao chép được — hãy chụp màn hình kết quả."); }
           document.body.removeChild(ta);
@@ -1595,7 +1945,7 @@
         var logoId = -1;
         try { logoId = wb.addImage({ base64: LOGO_B64, extension: "png" }); } catch (e) { logoId = -1; }
 
-        var HDR_FIRST = { "Đại lượng": 1, "Thông số": 1, "Phương án": 1, "Lộ": 1, "Công suất (kW)": 1, "Tiêu chuẩn": 1 };
+        var HDR_FIRST = { "Đại lượng": 1, "Thông số": 1, "Phương án": 1, "Lộ": 1, "Công suất (kW)": 1, "Tiêu chuẩn": 1, "Tiết diện (mm²)": 1 };
         function addSheet(name, rows, widths, opts){
           opts = opts || {};
           var all = opts.logo ? [[], [], []].concat(rows) : rows;
@@ -1677,6 +2027,7 @@
             ["Đề xuất tuyến về trạm", cd.recShort || "—", ""],
             ["Pin lưu trữ", batSummary || "—", ""]
           ];
+          if (resData && resData.dash) quick.splice(3, 0, resData.dash);
           quick.forEach(function(row, qi){
             row.forEach(function(v, c){
               var cell = setCell(ws, rn, c + 1, v);
@@ -1811,6 +2162,12 @@
         s2.push(["Tiết diện theo sụt áp (mm²)", "S = 2·L·I/(γ·ΔV), L = " + Ldc + " m, γ đồng " + gammaString(gamma), r1(ds.S)]);
         s2.push(["TIẾT DIỆN CHỌN (mm²)", "Cáp solar H1Z2Z2-K (EN 50618), max(sụt áp, phát nóng)", ds.chosen]);
         s2.push(["Sụt áp thực tế (%)", "Với cáp đã chọn", r2(ds.dropReal)]);
+        if (resData && resData.xlsxRows) {
+          s2.push([], ["HỆ DÂN DỤNG — 1 PHA (" + resData.modeLabel.toUpperCase() + ")"]);
+          s2.push(["Đại lượng", "Công thức / căn cứ", "Giá trị"]);
+          resData.xlsxRows.forEach(function(r){ s2.push(r); });
+          s2.push(["Căn cứ chung", "I_z: IEC 60364-5-52 (2 dây mang dòng) · Phối hợp bảo vệ I_B ≤ I_n ≤ I_z: IEC 60364-4-43 · MCB: IEC 60898 · PE: Bảng 54.2 IEC 60364-5-54 · Sụt áp: Phụ lục G IEC 60364-5-52"]);
+        }
         addSheet("Chi tiết AC-DC", s2, [44, 64, 18], { freeze: 4 });
 
         /* --- Sheet 3: Tủ điện tổng & tuyến cáp --- */
@@ -1890,7 +2247,23 @@
             var sg = calcDCstring(Isc, Vmpp, Ldc, dropDc, gammaString(gamma), derate);
             s5.push([p, r1(a.I), a.chosen, r1(d.I), d.chosen, sg.chosen]);
           });
-          addSheet("Bảng tra nhanh", s5, [16, 14, 16, 16, 18, 18], { freeze: 3 });
+          if (resData && resData.rp) {
+            var rpx = resData.rp;
+            s5.push([], ["HỆ 1 PHA — DÂN DỤNG (tra theo phát nóng; tuyến dài kiểm tra thêm sụt áp ở sheet Chi tiết AC-DC)"]);
+            s5.push(["Điều kiện", "U " + rpx.U + " V · cosφ " + rpx.cos + " · cách điện " + rpx.insul + " · phương pháp " + rpx.method + " · giảm dòng ×" + rpx.derate + " · I_z theo IEC 60364-5-52, 2 dây mang dòng · P tối đa = U·I_z·cosφ/1000 · MCB = cỡ lớn nhất thỏa I_n ≤ I_z"]);
+            s5.push(["Tiết diện (mm²)", "I_z Cu (A)", "P tối đa Cu (kW)", "MCB Cu (A)", "I_z Al (A)", "P tối đa Al (kW)", "MCB Al (A)"]);
+            RES_SIZES.forEach(function(s){
+              function cx(mat){
+                var raw = resIzRaw(s, mat, rpx.insul, rpx.method);
+                if (raw == null) return ["—", "—", "—"];
+                var izx = raw * rpx.derate, mx = mcbAtMost(izx);
+                return [Math.round(izx * 10) / 10, Math.round(rpx.U * izx * rpx.cos / 10) / 100, mx || "—"];
+              }
+              var cCu = cx("Cu"), cAl = cx("Al");
+              s5.push([s, cCu[0], cCu[1], cCu[2], cAl[0], cAl[1], cAl[2]]);
+            });
+          }
+          addSheet("Bảng tra nhanh", s5, [16, 14, 16, 16, 18, 18, 16], { freeze: 3 });
 
           /* --- Sheet 6: Tiêu chuẩn --- */
           var s6 = [["DANH MỤC TIÊU CHUẨN & QUY ĐỊNH CĂN CỨ"], [], ["Tiêu chuẩn", "Nội dung áp dụng trong tính toán"]];
