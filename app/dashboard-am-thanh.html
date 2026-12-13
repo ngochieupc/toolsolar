@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Dashboard dàn âm thanh — S500II · KH10 · DK-800</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f3; --surface:#ffffff; --surface2:#eef0ec; --line:#dde1da; --ink:#171a17; --muted:#5c665c; --faint:#8a948a;
+  --accent:#0f766e; --accent-ink:#0b5e57; --accent-bg:#e6f4f1;
+  --warn:#b45309; --warn-bg:#fef3c7; --danger:#b91c1c; --danger-bg:#fee2e2; --ok:#15803d; --ok-bg:#dcfce7;
+  --amber:#d97706; --chip:#e8ebe6;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Be Vietnam Pro',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#121512; --surface:#1a1e1a; --surface2:#222722; --line:#303830; --ink:#eef1ee; --muted:#a7b3a7; --faint:#7d8a7d; --accent:#2dd4bf; --accent-ink:#5eead4; --accent-bg:#12332e; --warn-bg:#3a2a0a; --danger-bg:#3d1414; --ok-bg:#14301e; --chip:#262c26; }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+button,[role="button"],select,summary{min-height:36px}
+a{color:var(--accent-ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+.mono{font-family:var(--mono)}
+/* HERO */
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(26px,5vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.hero h1 span{color:var(--accent)}
+.hero p.lead{font-size:16px;color:var(--muted);max-width:720px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+.chip b{font-family:var(--mono)}
+.chip.red{background:var(--danger-bg);border-color:#fca5a5;color:var(--danger)}
+.chip.green{background:var(--ok-bg);border-color:#86efac;color:var(--ok)}
+@media (prefers-color-scheme:dark){.chip.red{border-color:#7f1d1d}.chip.green{border-color:#14532d}}
+/* FLOW */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.flow-node{flex:1 1 140px;text-align:center;padding:10px 8px}
+.flow-node .ic{font-size:22px}
+.flow-node strong{display:block;font-size:13.5px;margin-top:4px}
+.flow-node small{color:var(--muted);font-size:12px;line-height:1.4;display:block}
+.flow-arrow{align-self:center;color:var(--faint);font-weight:800;padding:0 2px}
+.flow-note{font-size:13px;color:var(--muted);margin:6px 2px 0}
+/* SECTIONS */
+section{margin-top:34px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:22px;margin:0;letter-spacing:-.01em}
+.sec-head .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-bg);padding:4px 9px;border-radius:999px}
+.sec-sub{color:var(--muted);margin:0 0 16px;max-width:760px}
+/* ALERTS */
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.alert{border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--surface)}
+.alert.danger{border-left:6px solid var(--danger);background:linear-gradient(0deg,var(--surface),var(--surface)),var(--surface)}
+.alert.warn{border-left:6px solid var(--amber)}
+.alert.ok{border-left:6px solid var(--ok)}
+.alert h3{margin:0 0 6px;font-size:15.5px;display:flex;gap:8px;align-items:center}
+.alert p{margin:0;color:var(--muted);font-size:14px}
+.alert p+p{margin-top:6px}
+.alert .big{font-family:var(--mono);font-weight:700;color:var(--ink)}
+.pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.pill.d{background:var(--danger-bg);color:var(--danger)} .pill.w{background:var(--warn-bg);color:var(--warn)} .pill.o{background:var(--ok-bg);color:var(--ok)}
+/* EQUIPMENT */
+.equip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 2px;font-size:16px}
+.card .model{color:var(--accent-ink);font-weight:700;font-size:13px}
+.card dl{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px}
+.card dt{color:var(--muted)} .card dd{margin:0;font-weight:600;text-align:right;font-family:var(--mono);font-size:13px}
+.card p.note{font-size:13px;color:var(--muted);margin:10px 0 0;border-top:1px dashed var(--line);padding-top:10px}
+/* PRESET TABS */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.tab{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;font-family:var(--sans);font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.tab small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected="true"] small{color:#ccfbf1}
+.preset-head{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.preset-head h3{margin:0 0 4px;font-size:20px}
+.preset-head p{margin:0;color:var(--muted)}
+.preset-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.panel h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h4 .hint{font-size:12px;color:var(--muted);font-weight:500}
+.panel p.why{font-size:13px;color:var(--muted);margin:0 0 12px}
+/* EQ bars */
+.eqbars{display:flex;align-items:flex-end;gap:6px;height:110px;border-bottom:2px solid var(--line);padding-top:8px;position:relative}
+.eqbars::before{content:"0 dB";position:absolute;left:0;top:44%;font-size:10px;color:var(--faint);font-family:var(--mono)}
+.eqbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.eqbar .stem{width:70%;max-width:34px;border-radius:5px 5px 0 0;background:var(--accent);min-height:3px}
+.eqbar.neg .stem{background:var(--amber)}
+.eqbar .val{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:4px}
+.eqbar .fr{font-size:10.5px;color:var(--muted);font-family:var(--mono);margin-top:6px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.v{font-family:var(--mono);font-weight:700;white-space:nowrap}
+td.d{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:13.5px}
+.kv div{border-bottom:1px solid var(--line);padding:6px 0;display:contents}
+.kv span:first-child{color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+.kv span:last-child{font-family:var(--mono);font-weight:700;padding:6px 0;border-bottom:1px solid var(--line);text-align:right}
+.learn{background:var(--accent-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:12px}
+.learn b{color:var(--accent-ink)}
+/* GAIN */
+.gainchain{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.gainstep{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.gainstep .num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:8px}
+.gainstep h4{margin:0 0 4px;font-size:14.5px}.gainstep p{margin:0;font-size:13.5px;color:var(--muted)}
+.gainstep .set{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--ink);display:block;margin-top:6px}
+/* CHECKLIST */
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 42px;position:relative;font-size:14px}
+.check li::before{content:"☐";position:absolute;left:14px;top:10px;font-size:18px;color:var(--accent)}
+.check li b{display:block}
+.check li span{color:var(--muted);font-size:13px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.compare{overflow-x:auto}
+.compare table{min-width:640px}
+.compare td.v{text-align:center}
+.sticky-note{background:var(--warn-bg);border:1px solid #f59e0b55;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>Dashboard dàn âm thanh <span>2.1</span><br>Vang S500II · KH10 · DK-800 · F1589</h1>
+  <p class="lead">Tổng hợp toàn bộ hệ thống của anh Hiếu: 5 preset đã tối ưu cho phòng nghe, bảng thông số chi tiết của từng file để xem &amp; học, kèm cảnh báo an toàn gain — phần quan trọng nhất vì cục đẩy mạnh gấp 2,67 lần loa.</p>
+  <div class="chips">
+    <span class="chip">🏠 Phòng <b>6,9 × 4,2 × 4,8 m</b> · 29 m² · ~139 m³</span>
+    <span class="chip">🔊 Cấu hình <b>2.1</b> — Main + Sub</span>
+    <span class="chip">🎛️ Phần mềm <b>dB_S500_Pro.exe</b> · K500 · V0.02</span>
+    <span class="chip red">⚠️ Đẩy / Loa = <b>800W / 300W = 2,67×</b></span>
+    <span class="chip green">✓ Main Output chuẩn: <b>0.0 dB</b></span>
+  </div>
+
+  <div class="flow" aria-label="Sơ đồ chuỗi tín hiệu">
+    <div class="flow-node"><div class="ic">🎵</div><strong>Nguồn nhạc BT / Optical</strong><small>Điện thoại, TV</small></div><div class="flow-arrow">→</div>
+    <div class="flow-node"><div class="ic">🎛️</div><strong>Vang dBacoustic S500II</strong><small>Xử lý EQ · Echo · Reverb · Xover</small></div><div class="flow-arrow">→</div>
+    <div class="flow-node"><div class="ic">⚡</div><strong>Đẩy ETC DK-800</strong><small>Main Out L/R → CH-A / CH-B · 70%</small></div><div class="flow-arrow">→</div>
+    <div class="flow-node"><div class="ic">🔊</div><strong>KH10 × 2</strong><small>Chỉ nhận ≥ 80 Hz nhờ HPF</small></div><div class="flow-arrow">+</div>
+    <div class="flow-node"><div class="ic">🔉</div><strong>Sub ETC F1589</strong><small>Sub Out → sub điện · ≤ 105 Hz</small></div>
+  </div>
+  <p class="flow-note">🎤 Mic DB450II: CH-A 617.400 MHz → MIC A · CH-B 590.700 MHz → MIC B (2 dây XLR riêng, không dùng MIX OUT). Center &amp; Surround: <b>Mute</b> — không có loa, không gánh mic.</p>
+</header>
+
+<!-- ============ SAFETY ============ -->
+<section id="an-toan">
+  <div class="sec-head"><h2>Cảnh báo an toàn</h2><span class="tag">Đọc trước khi chỉnh</span></div>
+  <p class="sec-sub">Dàn này không cháy vì thiếu công suất — nó cháy vì <b>thừa</b> công suất và gain sai. 5 cảnh báo dưới đây xếp theo mức nguy hiểm thực tế đã phát hiện trên cấu hình cũ của anh.</p>
+  <div class="alerts">
+    <div class="alert danger"><h3><span class="pill d">Nguy hiểm nhất</span> Đẩy quá mạnh so với loa</h3>
+      <p>DK-800 cho <span class="big">800W/kênh @ 8Ω</span>, KH10 chỉ chịu <span class="big">300W RMS/loa</span>. Đẩy dư headroom nên không tự clip vì thiếu lực — nhưng chỉ cần gain sai là công suất đỉnh vượt xa giới hạn loa.</p>
+      <p><b>Cháy đầu tiên luôn là treble Neo</b> của KH10 — linh kiện yếu nhất khi tín hiệu bị clip / méo.</p></div>
+    <div class="alert danger"><h3><span class="pill d">Cấm</span> Main Output +12.0 dB</h3>
+      <p>Cấu hình cũ từng để Main &amp; Center Output ở <span class="big">+12.0 dB</span>. Cộng với đẩy 800W, đây là combo nguy hiểm nhất trong dàn.</p>
+      <p>Chuẩn bắt buộc cho mọi preset: <b>Main Output L/R = 0.0 dB, Sub Output = 0.0 dB</b>. Chỉnh to nhỏ bằng volume Music / Mic trên vang, không bằng Output.</p></div>
+    <div class="alert warn"><h3><span class="pill w">Chú ý</span> Sub EQ không vượt +4.0 dB</h3>
+      <p>Ảnh cũ từng ghi Sub 62 Hz ở <span class="big">+12.4 dB</span> — mức này làm sub méo, ù và quá tải. File gốc hiện tại đã về <b>64 Hz / +4.0 dB</b> (đúng như ảnh Sub mới nhất anh gửi).</p>
+      <p>Muốn sub to hơn: tăng bằng <b>Mixer Music Level</b> hoặc núm volume trên sub — không tăng EQ. Band <b>31 Hz luôn giữ 0</b>, không boost subsonic.</p></div>
+    <div class="alert warn"><h3><span class="pill w">Chú ý</span> Đèn CLIP trên DK-800</h3>
+      <p>Đèn <b>SIG</b> nhấp nháy theo nhạc = bình thường. Đèn <b>CLIP sáng</b> (nhất là sáng đứng) = tín hiệu đã méo, giảm volume ngay.</p>
+      <p>Mức chuẩn: núm đẩy CH-A/B khoảng <b>70%</b> (tầm 2–3 giờ), màn hình khoảng <b>−10 đến −6 dB</b>. Không vặn MAX. Ảnh chụp lúc núm gần MIN / −60 dB là quá nhỏ — sẽ khiến anh phải vặn vang bù lên, sai gain staging.</p></div>
+    <div class="alert warn"><h3><span class="pill w">Chú ý</span> Mic chỉ đi Main — không vào Sub / Center</h3>
+      <p>Cấu hình cũ sai: Main Mixer Mic/Reverb/Echo đều <span class="big">0%</span> trong khi Sub lại gánh 50% — hát sẽ nhỏ, ù và dễ hú.</p>
+      <p>Chuẩn Karaoke: <b>Main Mic 75% · Reverb 35% · Echo 35%</b> — Sub Mic/Reverb/Echo đều <b>0%</b>. Nút <b>ECHO trên đầu thu DB450II phải TẮT</b>, vang đã làm echo rồi, bật cả hai sẽ vang đôi và hú.</p></div>
+    <div class="alert ok"><h3><span class="pill o">Đã an toàn</span> Phân tần bảo vệ KH10</h3>
+      <p><b>Main HPF 80 Hz</b> (butter_24dB) cắt trầm khỏi loa bass 25 — KH10 không phải gánh dải nó không xuống nổi, đỡ đuối và rè. Sub gánh dưới <b>LPF 105 Hz</b>, giao nhau 80–105 Hz là êm.</p>
+      <p>Mic cũng cắt <b>HPF 80 Hz</b>: giọng hát không cần dưới 80 Hz, cắt đi đỡ ù và đỡ hú trầm. Đừng hạ các HPF này xuống thấp hơn.</p></div>
+  </div>
+</section>
+
+<!-- ============ EQUIPMENT ============ -->
+<section id="thiet-bi">
+  <div class="sec-head"><h2>Thiết bị trong dàn</h2><span class="tag">Thông số gốc</span></div>
+  <p class="sec-sub">Toàn bộ thông số lấy từ tem máy và ảnh anh gửi — đây là cơ sở để mọi preset bên dưới được tính, không phải thông số tham khảo chung.</p>
+  <div class="equip">
+    <div class="card"><div class="model">VANG SỐ · TRUNG TÂM XỬ LÝ</div><h3>dBacoustic S500II</h3>
+      <dl><dt>Phần mềm</dt><dd>dB_S500_Pro</dd><dt>Nền / FW</dt><dd>K500 · V0.02</dd><dt>Kết nối PC</dt><dd>USB · DSP Audio</dd><dt>Mật khẩu</dt><dd>Không đặt · Unlock</dd><dt>Preset gốc</dt><dd>Mode 5 NGHE NHAC</dd><dt>Kênh dùng</dt><dd>Main + Sub</dd><dt>Kênh tắt</dt><dd>Center · Surround</dd></dl>
+      <p class="note">Không dùng bản dB-S500ii-V2.exe (K500R) — không khớp firmware, không kết nối được.</p></div>
+    <div class="card"><div class="model">LOA CHÍNH · 1 CẶP</div><h3>Dardankings KH10</h3>
+      <dl><dt>Cấu tạo</dt><dd>Bass 25 + Treble Neo</dd><dt>Đường tiếng</dt><dd>2-way · Passive</dd><dt>Công suất</dt><dd>300W RMS / loa</dd><dt>Trở kháng</dt><dd>8 Ω</dd><dt>Độ nhạy</dt><dd>94 dB / 1W / 1m</dd><dt>Max SPL</dt><dd>125 dB</dd><dt>Đấu nối</dt><dd>Speakon ±1 IN</dd></dl>
+      <p class="note">Độ nhạy 94 dB đã rất “kêu” — không cần Output cao. Điểm yếu: treble Neo cháy trước khi clip.</p></div>
+    <div class="card"><div class="model">CỤC ĐẨY · CHỈ KÉO KH10</div><h3>ETC DK-800</h3>
+      <dl><dt>Kênh</dt><dd>2 kênh · Class H+</dd><dt>@ 8 Ω</dt><dd>800W × 2</dd><dt>@ 4 Ω</dt><dd>1000W × 2</dd><dt>Bridge</dt><dd>2000W (không dùng)</dd><dt>CH-A / CH-B</dt><dd>KH10 trái / phải</dd><dt>Gain chuẩn</dt><dd>~70% · −10…−6 dB</dd></dl>
+      <p class="note">Mạnh gấp 2,67× loa. Chạy mát khi không tải: L 29°C · R 27°C · 220V (theo ảnh anh chụp).</p></div>
+    <div class="card"><div class="model">SUB ĐIỆN · TỰ CÓ CÔNG SUẤT</div><h3>ETC F1589</h3>
+      <dl><dt>Bass</dt><dd>40 cm</dd><dt>Củ loa</dt><dd>Từ 190 · Coil 76</dd><dt>Nguồn</dt><dd>Xuyến đồng</dd><dt>Phủ phòng</dt><dd>Từ 35 m²</dd><dt>Cổng vào</dt><dd>XLR · RCA · cọc loa</dd><dt>Volume vật lý</dt><dd>50% · Dance/Phim 60%</dd></dl>
+      <p class="note">Không nối vào DK-800. Crossover trên sub vặn tối đa để vang cắt ở 105 Hz, Phase 0°.</p></div>
+    <div class="card"><div class="model">MIC KHÔNG DÂY · 2 TAY</div><h3>dBacoustic DB450II V2</h3>
+      <dl><dt>Băng tần</dt><dd>UHF 570–629 MHz</dd><dt>Số kênh</dt><dd>200 kênh</dd><dt>Tầm hoạt động</dt><dd>~60 m</dd><dt>S/N</dt><dd>&gt; 106 dB</dd><dt>Đáp tuyến</dt><dd>40 Hz – 18 kHz</dd><dt>CH-A</dt><dd>617.400 MHz</dd><dt>CH-B</dt><dd>590.700 MHz</dd></dl>
+      <p class="note">Hai kênh cách nhau 26,7 MHz — không nhiễu lẫn nhau, giữ nguyên tần số. Volume đầu thu 70–80%, ECHO trên đầu thu: TẮT.</p></div>
+    <div class="card"><div class="model">PHÒNG NGHE · YẾU TỐ QUYẾT ĐỊNH PRESET</div><h3>Phòng 6,9 × 4,2 × 4,8 m</h3>
+      <dl><dt>Diện tích</dt><dd>29 m²</dd><dt>Thể tích</dt><dd>~139 m³</dd><dt>Trần</dt><dd>Cao 4,8 m · mái ngói</dd><dt>Bề mặt</dt><dd>Nhiều cửa + cửa sổ</dd></dl>
+      <p class="note">Trần cao + ngói + kính = phòng <b>đã vang tự nhiên dài</b>, bề mặt cứng dội tiếng, bass lọt qua khe cửa. Vì vậy cả 5 preset đều: cắt treble chói, rút ngắn Reverb Decay, không boost EQ quá +4 dB.</p></div>
+  </div>
+</section>
+
+<!-- ============ PRESETS ============ -->
+<section id="preset">
+  <div class="sec-head"><h2>5 preset — bảng cấu hình chi tiết</h2><span class="tag">Mỗi file 1 bảng đầy đủ</span></div>
+  <p class="sec-sub">Chọn preset để xem toàn bộ thông số cần nhập vào vang: Music EQ, Main, Sub, Mic, Reverb, Echo và System. Đây chính là nội dung của 5 file .bin tương ứng — anh đối chiếu bảng này khi nạp file hoặc nhập tay đều được.</p>
+  <div class="sticky-note">📌 <b>Chung cho cả 5 preset (không đổi):</b> Main HPF 80 Hz · Sub LPF 105 Hz / HPF 40 Hz (butter_24dB) · Center &amp; Surround = Mute · Comp = Bypass · Main Output 0.0 dB · Sub Output 0.0 dB · Đẩy DK-800 = 70% · File gốc Music.bin: 1.140 byte, checksum tự cân bằng theo tổng byte — chỉ nạp file đã được tạo đúng cấu trúc này.</div>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="presetView"></div>
+
+  <div class="panel" style="margin-top:16px">
+    <h4>So sánh nhanh 5 preset <span class="hint">Nhìn một lượt để học logic chỉnh</span></h4>
+    <div class="compare"><table>
+      <tr><th>Thông số</th><th>1 · Nhạc nhẹ</th><th>2 · Bolero</th><th>3 · Dance</th><th>4 · Xem phim</th><th>5 · Karaoke</th></tr>
+      <tr><td>Music Bass / Treble</td><td class="v">+1.0 / −1.0</td><td class="v">+2.0 / −1.5</td><td class="v">+3.0 / +2.0</td><td class="v">+2.0 / 0</td><td class="v">0 / −1.0</td></tr>
+      <tr><td>Sub EQ (64 Hz)</td><td class="v">+3.0</td><td class="v">+4.0</td><td class="v">+4.0 ⚠️ max</td><td class="v">+4.0</td><td class="v">+3.0</td></tr>
+      <tr><td>Sub Mixer Music</td><td class="v">70%</td><td class="v">80%</td><td class="v">100%</td><td class="v">90%</td><td class="v">80%</td></tr>
+      <tr><td>Sub vật lý</td><td class="v">50%</td><td class="v">50%</td><td class="v">60–65%</td><td class="v">60%</td><td class="v">50%</td></tr>
+      <tr><td>Main Mixer Mic</td><td class="v">0%</td><td class="v">0%</td><td class="v">0%</td><td class="v">0%</td><td class="v">75%</td></tr>
+      <tr><td>Reverb Level / Decay</td><td class="v">0 / —</td><td class="v">0 / —</td><td class="v">0 / —</td><td class="v">0 / —</td><td class="v">30 / 2000 ms</td></tr>
+      <tr><td>Echo Level / Repeat</td><td class="v">0 / —</td><td class="v">0 / —</td><td class="v">0 / —</td><td class="v">0 / —</td><td class="v">65 / 40</td></tr>
+      <tr><td>System Mode</td><td class="v">—</td><td class="v">—</td><td class="v">Dance ✓</td><td class="v">—</td><td class="v">Sing ✓</td></tr>
+      <tr><td>Music Init Vol</td><td class="v">10</td><td class="v">12</td><td class="v">15</td><td class="v">12</td><td class="v">10</td></tr>
+    </table></div>
+    <div class="learn">💡 <b>Học nhanh:</b> 4 preset nghe nhạc/xem phim đều tắt hẳn Mic &amp; Effect (Max Vol = 0) để mic không lọt tiếng và không hú khi không hát. Chỉ Karaoke mới mở Mic + Effect. Sub được cho to bằng <b>Mixer</b> (70→100%) chứ không bằng EQ — EQ của sub luôn ≤ +4.0 dB ở mọi preset.</div>
+  </div>
+</section>
+
+<!-- ============ GAIN ============ -->
+<section id="gain">
+  <div class="sec-head"><h2>Gain staging chuẩn</h2><span class="tag">Thứ tự chỉnh từ nguồn → loa</span></div>
+  <p class="sec-sub">Sai ở một khâu là các khâu sau phải bù — và bù bằng cách vặn vang lên chính là cách dàn này cháy loa. Chỉnh đúng thứ tự 1 → 5, sau đó chỉ dùng volume Music/Mic trên vang để to nhỏ.</p>
+  <div class="gainchain">
+    <div class="gainstep"><div class="num">1</div><h4>Đầu thu mic DB450II</h4><p>Mỗi kênh CH-A / CH-B để vừa phải, ECHO tắt.<span class="set">70–80%</span></p></div>
+    <div class="gainstep"><div class="num">2</div><h4>Vang — Output</h4><p>Main &amp; Sub Output cố định, không dùng để chỉnh to nhỏ.<span class="set">0.0 dB</span></p></div>
+    <div class="gainstep"><div class="num">3</div><h4>Vang — Volume dùng hằng ngày</h4><p>Music / Mic / Effect trên mặt vang — đây là núm chỉnh chính.<span class="set">Music 10 · Mic 8 · Eff 8*</span></p></div>
+    <div class="gainstep"><div class="num">4</div><h4>Đẩy DK-800 CH-A/B</h4><p>Vặn một lần rồi giữ nguyên, tầm 2–3 giờ. Theo dõi SIG/CLIP.<span class="set">~70% · −10…−6 dB</span></p></div>
+    <div class="gainstep"><div class="num">5</div><h4>Sub F1589</h4><p>Volume vật lý + Phase 0°, Xover vặn tối đa (vang đã cắt 105 Hz).<span class="set">50% · Phim/Dance 60%</span></p></div>
+  </div>
+  <p class="flow-note">* Số trên cùng của tab System ở preset Karaoke. Ở 4 preset nghe nhạc: Mic = 0, Effect = 0.</p>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section id="nap-file">
+  <div class="sec-head"><h2>Quy trình nạp preset an toàn</h2><span class="tag">Làm đúng thứ tự</span></div>
+  <ul class="check">
+    <li><b>Backup trước tiên</b><span>Tab System → PC Mode → Save To PC, lưu lại preset NGHE NHAC gốc (file Music.bin, 1.140 byte). Đây là bản khôi phục khi cần.</span></li>
+    <li><b>Hạ volume về nhỏ</b><span>Trước khi Upload To Equipment, hạ Music trên vang xuống thấp và đẩy DK-800 giữ nguyên 70% — lần đầu nghe thử preset mới luôn ở mức nhỏ.</span></li>
+    <li><b>Nạp từng file, nghe thử từng preset</b><span>Nạp 1 file → Upload To Equipment → nghe thử 1–2 bài đúng thể loại → kiểm tra đèn CLIP trên đẩy → mới lưu thành Mode riêng (1 NHAC NHE · 2 BOLERO · 3 DANCE · 4 XEM PHIM · 5 KARAOKE). Không ghi đè Mode 5 gốc.</span></li>
+    <li><b>Kiểm tra 3 điểm sau mỗi lần nạp</b><span>Main Output vẫn 0.0 dB · Sub EQ ≤ +4.0 dB · Center/Surround vẫn Mute. Lệch một trong ba điểm này thì dừng, không mở lớn.</span></li>
+    <li><b>Riêng Karaoke: kiểm tra mic trước khi hát</b><span>ECHO trên đầu thu đã tắt · Main Mixer Mic 75% · Sub Mic 0% · FBX = 2. Hát thử ở volume nhỏ, đi quanh phòng kiểm tra điểm hú trước khi tăng Mic.</span></li>
+  </ul>
+</section>
+
+<footer>
+  Dashboard tổng hợp từ cấu hình thực tế của dàn: vang dBacoustic S500II (dB_S500_Pro, K500 V0.02) · loa Dardankings KH10 · đẩy ETC DK-800 · sub ETC F1589 · mic DB450II (CH-A 617.400 / CH-B 590.700 MHz) · phòng 6,9 × 4,2 × 4,8 m. File gốc đã đối chiếu: Music.bin (Sub 64 Hz +4.0 dB) và Music_V2.bin (Music EQ 125 Hz +1.0 dB) — chỉ khác nhau đúng 2 byte gồm 1 byte gain và 1 byte checksum. Mọi mức EQ trong 5 preset đều giữ trong ngưỡng an toàn ≤ +4.0 dB cho sub và Output 0.0 dB cho Main/Sub.
+</footer>
+</div>
+
+<script>
+var PRESETS=[
+{id:"p1",name:"1 · NHAC NHE",short:"Nhạc nhẹ",title:"Preset 1 — Nghe nhạc nhẹ",file:"File preset 1",goal:"Ấm, mượt, nghe lâu không mệt tai. Phòng đã vang và dội treble sẵn nên preset này chủ động cắt cao tần thay vì tăng chi tiết.",
+ meta:["Music Init 10","Mic / Effect: TẮT","Sub vật lý 50%","Nguồn: BT"],
+ musicEq:[[125,1.5],[250,1.0],[500,0],[1000,0],[2000,-0.5],[4000,-1.0],[8000,-1.5]],
+ musicTone:"Bass +1.0 · Mid 0 · Treble −1.0",
+ mainRows:[["Output L/R","0.0 dB","Mức chuẩn an toàn, không đổi"],["HPF","80 Hz · butter_24dB","Bảo vệ KH10 khỏi dải trầm"],["Mixer — Music","100%","Kênh duy nhất có tiếng ở preset này"],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%","Tắt hẳn đường mic khi nghe nhạc"],["EQ","Phẳng, riêng 8000 Hz = −1.0 dB","Giảm chói treble Neo trong phòng kính/ngói"]],
+ subRows:[["EQ 64 Hz"," +3.0 dB","Thấp hơn các preset khác — nhạc nhẹ cần trầm gọn, không cần lực"],["EQ 31 Hz","0 dB","Không boost subsonic"],["Mixer — Music","70%","Cho sub to bằng Mixer, không bằng EQ"],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%","Sub không gánh mic & effect"],["Xover","LPF 105 Hz · HPF 40 Hz","Giữ nguyên ở mọi preset"]],
+ fxRows:[["Reverb Level","0","Tắt — phòng đã vang tự nhiên"],["Echo Eff Level","0","Tắt"],["System — Music Max / Init","40 / 10","Mở máy ở mức nghe vừa"],["System — Mic Max · Effect","0 · 0","Khóa mic & effect ở preset nghe nhạc"],["Thanh trên cùng","Music 10 · Mic 0 · Effect 0",""]],
+ learn:"Vì sao cắt 8000 Hz tới −1.5 dB? Treble Neo của KH10 rất sáng, phòng lại có kính và mái ngói cứng — để phẳng sẽ chói và mệt tai khi nghe lâu. Nhạc nhẹ cần ấm nên chỉ nâng nhẹ 125–250 Hz."},
+{id:"p2",name:"2 · BOLERO",short:"Bolero",title:"Preset 2 — Nghe nhạc Bolero",file:"File preset 2",goal:"Giọng ca ấm, rõ lời, bass tròn. Bolero thu cũ thường mỏng và thiếu trầm nên preset này bồi ấm ở 125–500 Hz, đồng thời cắt mạnh treble để che nhiễu/hiss của bản thu cũ.",
+ meta:["Music Init 12","Mic / Effect: TẮT","Sub vật lý 50%","Nguồn: BT"],
+ musicEq:[[125,2.0],[250,1.5],[500,1.0],[1000,1.0],[2000,0],[4000,-1.0],[8000,-2.0]],
+ musicTone:"Bass +2.0 · Mid +1.0 · Treble −1.5",
+ mainRows:[["Output L/R","0.0 dB","Không đổi"],["HPF","80 Hz · butter_24dB","Không đổi"],["Mixer — Music","100%",""],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%",""],["EQ","125 Hz +1.5 · 250 Hz +1.0 · 1000 Hz +0.5 · 4000 Hz −1.0 · 8000 Hz −1.5","Đẩy thân giọng ở Main thêm một lớp, cắt chói ở cao tần"]],
+ subRows:[["EQ 64 Hz","+4.0 dB","Mức tối đa cho phép — bass bolero cần tròn và đầy"],["Mixer — Music","80%","Cao hơn nhạc nhẹ 10% để nền trầm đỡ mỏng"],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%",""],["Xover","LPF 105 Hz · HPF 40 Hz","Giữ nguyên"]],
+ fxRows:[["Reverb Level","0","Không thêm vang nhân tạo — bản thu bolero đã có sẵn"],["Echo Eff Level","0","Tắt"],["System — Music Init","12","Nghe rõ lời hơn nhạc nhẹ một chút"],["System — Mic · Effect","0 · 0","Khóa ở preset nghe nhạc"]],
+ learn:"Bolero là preset cắt 8000 Hz mạnh nhất (−2.0 dB ở Music EQ). Lý do: bản thu cũ nhiều hiss ở cao tần, qua treble Neo sẽ rất gắt. Bù lại 500–1000 Hz được +1.0 dB để giọng ca nổi và rõ lời."},
+{id:"p3",name:"3 · DANCE",short:"Dance + Remix",title:"Preset 3 — Nghe nhạc Dance + Remix",file:"File preset 3",goal:"Lực, căng, sáng, sub mạnh nhất trong 5 preset — nhưng vẫn khóa chặt ở ngưỡng an toàn: Sub EQ +4.0 dB là trần, phần lực thêm lấy từ Mixer 100% và volume vật lý của sub.",
+ meta:["Music Init 15","Chế độ Dance ✓","Sub vật lý 60–65%","⚠️ Theo dõi đèn CLIP"],
+ musicEq:[[125,3.0],[250,1.5],[500,0],[1000,0],[2000,1.0],[4000,2.0],[8000,2.5]],
+ musicTone:"Bass +3.0 · Mid 0 · Treble +2.0 — EQ hình chữ V",
+ mainRows:[["Output L/R","0.0 dB","Tuyệt đối không tăng dù nhạc dance cần lực — lực lấy từ EQ & Mixer"],["HPF","80 Hz · butter_24dB","Quan trọng nhất ở preset này: KH10 không gánh bass dance, để sub lo"],["Mixer — Music","100%",""],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%",""],["EQ","125 Hz +2.0 · 250 Hz +1.0 · 8000 Hz +1.5","Tăng lực ở trầm trên và độ sáng, giữ trung âm sạch"]],
+ subRows:[["EQ 64 Hz","+4.0 dB ⚠️ TRẦN AN TOÀN","Không vượt mức này trong bất kỳ trường hợp nào"],["EQ 31 Hz","0 dB","Không tăng subsonic — dải này chỉ làm quá tải sub"],["Mixer — Music","100%","Đây mới là chỗ lấy lực sub cho dance"],["Volume vật lý trên sub","60–65%","Tăng tại sub, không tăng EQ vang"],["Xover","LPF 105 Hz · HPF 40 Hz","Giữ nguyên"]],
+ fxRows:[["Reverb / Echo","0 / 0","Dance cần gọn, không cần effect"],["System — Music Init","15","Cao nhất trong 5 preset"],["System — Dance","✓ Tick chọn","Bỏ chọn Sing"],["System — Mic · Effect","0 · 0",""]],
+ learn:"Đây là preset dễ cháy loa nhất nếu chỉnh sai: bass dance nặng + đẩy 800W. Ba khóa an toàn phải giữ cùng lúc: Main Output 0.0 dB, Sub EQ ≤ +4.0 dB, HPF Main 80 Hz. Đèn CLIP trên DK-800 sáng là giảm volume ngay, không đợi hết bài."},
+{id:"p4",name:"4 · XEM PHIM",short:"Xem phim",title:"Preset 4 — Xem phim",file:"File preset 4",goal:"Lời thoại rõ ở trung âm, hiệu ứng nổ có lực ở trầm. Khác nhạc ở chỗ 1000–2000 Hz được nâng lên để thoại nổi trên nền hiệu ứng, sub để 90% cho cảnh hành động.",
+ meta:["Music Init 12","Mic / Effect: TẮT","Sub vật lý 60%","Nguồn: Optical (TV) / BT"],
+ musicEq:[[125,2.0],[250,1.0],[500,0],[1000,1.0],[2000,1.0],[4000,0],[8000,-1.0]],
+ musicTone:"Bass +2.0 · Mid +1.0 · Treble 0",
+ mainRows:[["Output L/R","0.0 dB","Không đổi"],["HPF","80 Hz · butter_24dB","Không đổi"],["Mixer — Music","100%","Toàn bộ tiếng phim đi đường Music"],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%",""],["EQ","1000 Hz +1.0 · 2000 Hz +1.0 · 8000 Hz −1.0","Nâng dải thoại, cắt chói ở tiếng kính vỡ / hiệu ứng cao tần"]],
+ subRows:[["EQ 64 Hz","+4.0 dB","Cho cảnh nổ có lực"],["Mixer — Music","90%","Chỉ sau Dance"],["Volume vật lý trên sub","60%",""],["Xover","LPF 105 Hz · HPF 40 Hz","Giữ nguyên"]],
+ fxRows:[["Reverb / Echo","0 / 0","Tắt — phim đã có âm thanh không gian riêng"],["System — Music Init","12",""],["System — Mic · Effect","0 · 0",""],["Music Input","Optical nếu xem từ TV · BT nếu nghe nhạc","Đổi đúng nguồn ở tab Music, đừng để sai nguồn rồi vặn volume tìm tiếng"]],
+ learn:"Xem phim mà thoại bị chìm thường do thiếu 1–2 kHz, không phải do thiếu volume. Preset này nâng đúng dải thoại ở cả Music EQ lẫn Main EQ nên chỉ cần mở vừa đã rõ lời — tốt cho loa và cho tai hơn là vặn to tổng thể."},
+{id:"p5",name:"5 · KARAOKE",short:"Karaoke",title:"Preset 5 — Hát Karaoke (Echo + Reverb)",file:"File preset 5",goal:"Preset quan trọng nhất: mic dồn hết lên Main, Music EQ hạ nhường chỗ cho giọng, Reverb Decay rút từ 2918 ms xuống 2000 ms vì phòng trần cao mái ngói đã vang sẵn — để dài hơn sẽ nhòe và hú.",
+ meta:["Chế độ Sing ✓","Main Mic 75%","Reverb 30 · Decay 2000 ms","Echo 65 · Repeat 40","Đầu thu ECHO: TẮT"],
+ musicEq:[[125,0],[250,0],[500,0],[1000,0],[2000,-1.0],[4000,-1.0],[8000,-1.0]],
+ musicTone:"Bass 0 · Mid 0 · Treble −1.0 — Music EQ phẳng & lùi lại nhường giọng hát",
+ mainRows:[["Output L/R","0.0 dB","Không đổi ở mọi preset"],["HPF","80 Hz · butter_24dB",""],["Mixer — Mic Direct","75%","Đây là sửa chữa lớn nhất so với cấu hình cũ (0%)"],["Mixer — Music","100%","Nhạc nền giữ nguyên"],["Mixer — Reverb / Echo","35% / 35%","Effect chỉ lên Main, không lên Sub"]],
+ subRows:[["EQ 64 Hz","+3.0 dB","Hạ hơn preset nghe nhạc — hát cần sub gọn, đỡ hú trầm"],["Mixer — Music","80%","Chỉ nhạc nền xuống sub"],["Mixer — Mic / Reverb / Echo","0% / 0% / 0%","Mic vào sub là nguyên nhân gây ù & hú trầm"],["Xover","LPF 105 Hz · HPF 40 Hz","Giữ nguyên"]],
+ fxRows:[["Mic — HPF / LPF","80 Hz / 16899 Hz","Cắt ù trầm, giữ độ sáng giọng"],["Mic — FBX / Noise Gate","2 / −66 dB","FBX 2 là đủ, tăng nữa giọng sẽ mỏng"],["Mic A / B Vol","100 / 100 · EQ Link ✓","Hai tay cùng loại mic nên dùng chung EQ"],["Mic EQ","250 Hz −1.0 · 1000 Hz +1.0 · 6300 Hz −0.5 · 8000 Hz −1.0 · 16000 Hz −1.0","Giảm ù ở 250, nâng rõ lời ở 1000, cắt điểm dễ hú ở cao tần"],["Reverb — Level / Decay / Predelay","30 / 2000 ms / 40 ms","Decay gốc 2918 ms là quá dài cho phòng này"],["Reverb — Direct / LP / HP","30 / 12500 Hz / 183 Hz",""],["Reverb EQ","986 Hz +1.0 · 2994 Hz +1.5 · 7792 Hz +2.0","Đã hạ từ mức cũ gây chói qua treble Neo"],["Echo — Eff Level / Direct","65 / 20","Hạ từ 100 — mức cũ quá dày"],["Echo — Delay / Repeat","230 ms / 40","Repeat hạ từ 60 xuống 40 cho gọn trong phòng vang"],["Echo EQ","1000 Hz +1.0 · 2369 Hz +2.0 · 6043 Hz +2.0","Đã hạ từ mức cũ gây chói & dễ hú"],["Echo — LP / HP","11300 Hz / 90 Hz",""],["System — Music Max / Init","40 / 10",""],["System — Mic Max / Init","30 / 10","Mở khóa mic (preset nghe nhạc để 0)"],["System — Effect Init","15",""],["Thanh trên cùng","Music 10 · Mic 8 · Effect 8","Mức khởi động khi mở máy hát"]],
+ learn:"Ba lỗi của cấu hình cũ được sửa trong preset này: (1) Mic 0% ở Main → 75%, (2) Reverb Decay 2918 ms → 2000 ms, (3) Echo Repeat 60 → 40 và Eff Level 100 → 65. Cả ba lỗi đều cùng một gốc: phòng đã vang sẵn, vang số chỉ cần thêm một lớp mỏng."}
+];
+
+function fmt(v){return (v>0?"+":"")+v.toFixed(1);}
+function eqBars(eq){
+  var h=""; eq.forEach(function(b){var v=b[1];var pct=Math.min(48,Math.abs(v)/4*48);var style=v>=0?("height:"+pct+"%;margin-bottom:50%"):("height:"+pct+"%;margin-top:50%");
+  // simpler: use fixed container with bar height in px relative
+  var px=Math.max(3,Math.abs(v)/4*46);
+  h+='<div class="eqbar'+(v<0?" neg":"")+'"><span class="val">'+fmt(v)+'</span><div style="height:50%;display:flex;align-items:flex-end;width:100%;justify-content:center">'+(v>=0?'<div class="stem" style="height:'+px+'px"></div>':'<div style="height:'+px+'px"></div>')+'</div><div style="height:50%;width:100%;display:flex;justify-content:center">'+(v<0?'<div class="stem" style="height:'+px+'px;border-radius:0 0 5px 5px"></div>':'')+'</div><span class="fr">'+b[0]+' Hz</span></div>';});
+  return '<div class="eqbars">'+h+'</div>';
+}
+function rows(rs){var h="";rs.forEach(function(r){h+="<tr><td>"+r[0]+'</td><td class="v">'+r[1]+'</td><td class="d">'+(r[2]||"")+"</td></tr>";});return h;}
+function table(rs){return "<table><tr><th>Thông số</th><th>Giá trị</th><th>Ý nghĩa / Lưu ý</th></tr>"+rows(rs)+"</table>";}
+function render(p){
+  var el=document.getElementById("presetView");
+  el.innerHTML='<div class="preset-head"><h3>'+p.title+'</h3><p>'+p.goal+'</p><div class="preset-meta">'+p.meta.map(function(m){return '<span class="chip">'+m+'</span>';}).join("")+'</div></div>'
+  +'<div class="panel"><h4>Music EQ — 7 band <span class="hint">'+p.musicTone+'</span></h4><p class="why">Đồ thị cột: xanh = tăng, vàng/cam = cắt. Mọi band đều Q = 1.0, Type = P (Peaking) như file gốc.</p>'+eqBars(p.musicEq)+table(p.musicEq.map(function(b){return ["Band "+b[0]+" Hz",fmt(b[1])+" dB",""];}))+'</div>'
+  +'<div class="grid2"><div class="panel"><h4>Main — ra loa KH10</h4>'+table(p.mainRows)+'</div><div class="panel"><h4>Subwoofer — ra F1589</h4>'+table(p.subRows)+'</div></div>'
+  +'<div class="panel"><h4>'+(p.id==="p5"?"Mic · Reverb · Echo · System":"Effect · System")+'</h4>'+table(p.fxRows)+'<div class="learn">📖 <b>Học thông số:</b> '+p.learn+'</div></div>';
+}
+var tabsEl=document.getElementById("tabs");
+PRESETS.forEach(function(p,i){
+  var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",i===4?"true":"false");
+  b.innerHTML=p.name+"<small>"+p.file+"</small>";
+  b.onclick=function(){tabsEl.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected","false");});b.setAttribute("aria-selected","true");render(p);};
+  tabsEl.appendChild(b);
+});
+render(PRESETS[4]);
+</script>
+<a href="https://ngochieupc.ggff.net/app" style="position:fixed;left:18px;bottom:18px;z-index:9999;background:#ff7a1a;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 22px;font-family:system-ui,Arial,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.4)">← Về NHPC Store</a>
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Lên đầu trang" style="position:fixed;right:22px;bottom:22px;z-index:9999;width:58px;height:58px;border-radius:50%;background:#ff7a1a;color:#fff;border:none;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.45)">↑</button></body>
+</html>
