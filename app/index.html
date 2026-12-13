@@ -151,8 +151,8 @@ function toggleFs(){document.fullscreenElement?document.exitFullscreen():documen
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))});
 const COUNTER="https://api.counterapi.dev/v1/nhpc-store-ngochieupc/";
 function fmt(n){return n.toLocaleString("vi-VN")+" lượt tải"}
-async function loadCounts(){document.querySelectorAll(".card").forEach(async el=>{const slug=el.dataset.slug;const box=document.getElementById("cnt-"+slug);if(!box)return;try{const r=await fetch(COUNTER+slug+"/");const j=await r.json();box.textContent=fmt(j.count||0);}catch(e){const local=+localStorage.getItem("dl-"+slug)||0;box.textContent=fmt(local);}});}
-async function countDownload(slug){const local=(+localStorage.getItem("dl-"+slug)||0)+1;localStorage.setItem("dl-"+slug,local);try{const r=await fetch(COUNTER+slug+"/up");const j=await r.json();document.querySelectorAll("#cnt-"+slug).forEach(b=>b.textContent=fmt(j.count||local));}catch(e){document.querySelectorAll("#cnt-"+slug).forEach(b=>b.textContent=fmt(local));}}
+async function loadCounts(){const cache={};document.querySelectorAll(".card").forEach(async el=>{const slug=el.dataset.slug;const box=el.querySelector(".count");if(!box)return;if(!cache[slug]){cache[slug]=(async()=>{try{const r=await fetch(COUNTER+slug+"/");const j=await r.json();return j.count||0;}catch(e){return +localStorage.getItem("dl-"+slug)||0;}})();}box.textContent=fmt(await cache[slug]);});}
+async function countDownload(slug){const local=(+localStorage.getItem("dl-"+slug)||0)+1;localStorage.setItem("dl-"+slug,local);try{const r=await fetch(COUNTER+slug+"/up");const j=await r.json();document.querySelectorAll('[data-slug="'+slug+'"] .count').forEach(b=>b.textContent=fmt(j.count||local));}catch(e){document.querySelectorAll('[data-slug="'+slug+'"] .count').forEach(b=>b.textContent=fmt(local));}}
 window.addEventListener("scroll",()=>{document.getElementById("toTop").style.display=window.scrollY>400?"block":"none";});
 render();loadCounts();
 </script>
