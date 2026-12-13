@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NHPC Store — Kho ứng dụng miễn phí cho Android TV - SOLAR - PC/Laptop</title>
 <meta name="description" content="NHPC Store của Mr. Hiếu — NGOCHIEUPC SOLAR: kho ứng dụng miễn phí cho Android TV, PC/Laptop và công cụ điện mặt trời.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f8f5;--card:#ffffff;--text:#12241a;--mut:#5b6b60;--line:#e2ece4;--green:#159947;--green2:#0c7a38;--orange:#ff7a1a;--radius:22px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
 a{text-decoration:none;color:inherit}
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hbar{max-width:1240px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
@@ -51,6 +52,10 @@ section{padding-top:34px}
 footer{background:#0e2a1a;color:#d9e8dd;margin-top:50px}
 .foot-in{max-width:1240px;margin:auto;padding:36px 20px 46px;line-height:1.7;font-size:15.5px}
 .foot-in b{color:#fff}
+.contact-box{max-width:760px;margin:0 auto 26px;text-align:center;border:2px solid #f5a623;border-radius:22px;padding:26px 24px;background:linear-gradient(135deg,rgba(21,153,71,.28),rgba(245,166,35,.16));box-shadow:0 0 0 4px rgba(245,166,35,.12),0 14px 34px rgba(0,0,0,.3)}
+.contact-box .name{font-size:clamp(20px,3vw,27px);font-weight:900;color:#fff;letter-spacing:.2px}
+.contact-box .line{margin-top:8px;font-size:clamp(15px,2vw,18px);color:#eaf4ec}
+.contact-box a{color:#ffd9a8;font-weight:800}
 #toTop{position:fixed;right:22px;bottom:22px;z-index:90;width:58px;height:58px;border-radius:50%;background:var(--orange);color:#fff;border:none;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none}
 #toTop:hover,#toTop:focus{outline:none;box-shadow:0 0 0 3px #fff,0 8px 24px rgba(0,0,0,.3)}
 .modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(10,25,16,.6);align-items:center;justify-content:center;padding:20px}
@@ -89,8 +94,10 @@ footer{background:#0e2a1a;color:#d9e8dd;margin-top:50px}
 
 <footer>
   <div class="foot-in">
-    <b>NHPC Store — Mr. Hiếu · NGOCHIEUPC SOLAR</b><br>
-    Điện thoại: 0766.39.6699 · Zalo: 0908.923.886 · Email: ngochieupc@gmail.com<br><br>
+    <div class="contact-box">
+      <div class="name">NHPC Store — Mr. Hiếu · NGOCHIEUPC SOLAR</div>
+      <div class="line">Điện thoại: <a href="tel:0766396699">0766.39.6699</a> · Zalo: <a href="https://zalo.me/0908923886" target="_blank" rel="noopener">0908.923.886</a> · Email: <a href="mailto:ngochieupc@gmail.com">ngochieupc@gmail.com</a></div>
+    </div>
     <b>Miễn trừ trách nhiệm về bản quyền:</b> Các ứng dụng của bên thứ ba trên kho này (SmartTube, TizenTube, LuXuBu TV, Việt Xiaomi Store, Downloader…) thuộc bản quyền của tác giả/nhà phát triển tương ứng. NHPC Store chỉ tổng hợp liên kết tải chính thức từ nhà phát triển, không lưu trữ, không chỉnh sửa và không chịu trách nhiệm về nội dung, tính năng hay thiệt hại phát sinh khi sử dụng các ứng dụng đó. Người dùng tự chịu trách nhiệm tuân thủ điều khoản sử dụng và quy định pháp luật về bản quyền. Nếu là chủ sở hữu bản quyền và muốn gỡ liên kết, vui lòng liên hệ Zalo 0908.923.886 để được xử lý ngay.
   </div>
 </footer>
