@@ -183,7 +183,7 @@ async function loadCounts(){
     const slug=el.dataset.slug, box=el.querySelector(".count"); if(!box)return;
     if(!cache[slug]){cache[slug]=(async()=>{
       try{
-        const r=await fetch(COUNTER+"/get/"+COUNTER_NS+"/"+encodeURIComponent(slug),{cache:"no-store"});
+        const r=await fetch(COUNTER+"/get/"+COUNTER_NS+"/"+encodeURIComponent(slug)+"?t="+Date.now(),{cache:"no-store"});
         if(r.status===404){localStorage.setItem("dl-"+slug,0);return 0;}
         if(!r.ok)throw new Error("counter "+r.status);
         const j=await r.json(); const value=Number(j.value)||0;
@@ -196,7 +196,7 @@ async function loadCounts(){
 async function countDownload(slug){
   const show=value=>document.querySelectorAll('[data-slug="'+slug+'"] .count').forEach(b=>b.textContent=fmt(value));
   try{
-    const r=await fetch(COUNTER+"/hit/"+COUNTER_NS+"/"+encodeURIComponent(slug),{cache:"no-store",keepalive:true});
+    const r=await fetch(COUNTER+"/hit/"+COUNTER_NS+"/"+encodeURIComponent(slug)+"?t="+Date.now(),{cache:"no-store",keepalive:true});
     if(!r.ok)throw new Error("counter "+r.status);
     const j=await r.json(); const value=Number(j.value)||0;
     localStorage.setItem("dl-"+slug,value); show(value);
