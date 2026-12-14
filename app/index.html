@@ -159,7 +159,8 @@ const APPS=[
  {name:"Downloader App",cat:"tv",ph:"DL",grad:"linear-gradient(135deg,#0ea5e9,#2563eb)",desc:"Ứng dụng tải file/APK bằng mã số trên Android TV, Fire TV — dùng để cài các app trong kho này (Google Play)",url:"https://play.google.com/store/apps/details?id=com.esaba.downloader",action:"⬇ Tải trên Google Play"},
 
 ];
-const COUNTER="https://api.counterapi.dev/v1/nhpc-store-ngochieupc/";
+const COUNTER="https://abacus.jasoncameron.dev";
+const COUNTER_NS="nhpc-store-ngochieupc";
 function slugOf(a){return a.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-");}
 function fmt(n){return n.toLocaleString("vi-VN")+" lượt tải";}
 function card(a){
@@ -180,15 +181,29 @@ async function loadCounts(){
   const cache={};
   document.querySelectorAll(".card").forEach(async el=>{
     const slug=el.dataset.slug, box=el.querySelector(".count"); if(!box)return;
-    if(!cache[slug]){cache[slug]=(async()=>{try{const r=await fetch(COUNTER+slug+"/");const j=await r.json();return j.count||0;}catch(e){return +localStorage.getItem("dl-"+slug)||0;}})();}
+    if(!cache[slug]){cache[slug]=(async()=>{
+      try{
+        const r=await fetch(COUNTER+"/get/"+COUNTER_NS+"/"+encodeURIComponent(slug),{cache:"no-store"});
+        if(r.status===404){localStorage.setItem("dl-"+slug,0);return 0;}
+        if(!r.ok)throw new Error("counter "+r.status);
+        const j=await r.json(); const value=Number(j.value)||0;
+        localStorage.setItem("dl-"+slug,value); return value;
+      }catch(e){return +localStorage.getItem("dl-"+slug)||0;}
+    })();}
     box.textContent=fmt(await cache[slug]);
   });
 }
 async function countDownload(slug){
-  const local=(+localStorage.getItem("dl-"+slug)||0)+1; localStorage.setItem("dl-"+slug,local);
-  try{const r=await fetch(COUNTER+slug+"/up");const j=await r.json();
-    document.querySelectorAll('[data-slug="'+slug+'"] .count').forEach(b=>b.textContent=fmt(j.count||local));
-  }catch(e){document.querySelectorAll('[data-slug="'+slug+'"] .count').forEach(b=>b.textContent=fmt(local));}
+  const show=value=>document.querySelectorAll('[data-slug="'+slug+'"] .count').forEach(b=>b.textContent=fmt(value));
+  try{
+    const r=await fetch(COUNTER+"/hit/"+COUNTER_NS+"/"+encodeURIComponent(slug),{cache:"no-store",keepalive:true});
+    if(!r.ok)throw new Error("counter "+r.status);
+    const j=await r.json(); const value=Number(j.value)||0;
+    localStorage.setItem("dl-"+slug,value); show(value);
+  }catch(e){
+    const local=(+localStorage.getItem("dl-"+slug)||0)+1;
+    localStorage.setItem("dl-"+slug,local); show(local);
+  }
 }
 function filterApps(q){
   q=q.trim().toLowerCase(); let visible=0;
