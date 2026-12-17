@@ -119,6 +119,27 @@ section{padding-top:16px}.sec-h{margin-bottom:9px}.sec-h h2{font-size:clamp(19px
 .ic{flex-basis:26px;width:26px;height:26px;border-radius:7px;font-size:11px}
 .card{gap:5px;padding:9px 10px 11px;min-height:158px}
 @media(max-width:640px){.pair-grid .ic{flex-basis:24px;width:24px;height:24px}.card{min-height:150px}}
+
+/* Thẻ chữ nhật ngang theo mẫu Hiếu duyệt: logo trái, thông tin phải */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-content:start;align-items:stretch;grid-auto-rows:1fr}
+.card{flex-direction:row;align-items:stretch;text-align:left;gap:14px;width:100%;height:100%;min-height:136px;padding:12px;border-radius:16px}
+.card>.ic{flex:0 0 96px;width:96px;height:96px;align-self:center;border-radius:14px;font-size:18px}
+.card>.info{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;width:auto}
+.card .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.card .tag{margin:0}
+.card h3{font-size:18px;line-height:1.25;margin:0 0 3px}
+.card p{font-size:13.5px;line-height:1.4;-webkit-line-clamp:2}
+.card .action-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.card .dl{margin:0;min-height:36px;display:inline-flex;align-items:center}
+.card .count{margin:0}
+.card:focus{outline:6px solid #9a3412;outline-offset:3px;transform:scale(1.015)}
+.pairbox{padding:12px;border-radius:18px}
+.pair-h{justify-content:flex-start;text-align:left;margin:0 2px 10px}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-content:start;align-items:stretch;grid-auto-rows:1fr;max-width:none;margin:0}
+.pair-grid>.card{flex:none;width:100%;max-width:none;height:100%}
+.pair-solar .pair-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;margin:0}
+@media(max-width:900px){.grid,.pair-grid,.pair-solar .pair-grid{grid-template-columns:1fr}.card{min-height:124px}.card>.ic{flex-basis:84px;width:84px;height:84px}}
+@media(max-width:640px){.grid,.pair-grid,.pair-solar .pair-grid{grid-template-columns:1fr;gap:10px}.card{min-height:112px;padding:10px;gap:11px}.card>.ic,.pair-grid .ic{flex-basis:72px;width:72px;height:72px;border-radius:12px}.card h3{font-size:16px}.card p{font-size:12.5px;-webkit-line-clamp:2}.pairbox{padding:10px}}
 </style>
 </head>
 <body>
@@ -231,7 +252,7 @@ function card(a){
   const slug=slugOf(a);
   const ext=a.url.startsWith("http")?' target="_blank" rel="noopener"':"";
   const icon=a.icon?`<div class="ic"><img src="${a.icon}" alt="${a.name}"></div>`:`<div class="ic" style="background:${a.grad||"#159947"}">${a.ph||"App"}</div>`;
-  return `<a class="card" href="${a.url}"${ext} data-slug="${slug}" data-name="${(a.name+" "+a.desc).toLowerCase()}" onclick="countDownload('${slug}')">${icon}<div>${a.hot?'<span class="tag">HOT</span>':""}${a.pair?'<span class="tag" style="background:'+PAIRS[a.pair].color+';color:#fff">'+PAIRS[a.pair].name.split(' — ')[0]+'</span>':""}<h3>${a.name}</h3><p>${a.desc}</p><span class="dl">${a.action}</span><div class="count">Đang đếm lượt tải…</div></div></a>`;
+  return `<a class="card" href="${a.url}"${ext} data-slug="${slug}" data-name="${(a.name+" "+a.desc).toLowerCase()}" onclick="countDownload('${slug}')">${icon}<div class="info"><div class="tags">${a.hot?'<span class="tag">HOT</span>':""}${a.pair?'<span class="tag" style="background:'+PAIRS[a.pair].color+';color:#fff">'+PAIRS[a.pair].name.split(' — ')[0]+'</span>':""}</div><h3>${a.name}</h3><p>${a.desc}</p><div class="action-row"><span class="dl">${a.action}</span><span class="count">Đang đếm lượt tải…</span></div></div></a>`;
 }
 function render(){
   document.getElementById("pills").innerHTML=CATS.map(c=>`<a class="pill" href="#cat-${c.id}">${c.name}</a>`).join("");
