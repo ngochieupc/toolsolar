@@ -97,6 +97,23 @@ main{padding:4px 16px 24px}section{padding-top:18px}.sec-h{margin-bottom:10px}.s
 .pair-solar .pair-grid{max-width:816px;grid-template-columns:repeat(3,minmax(0,260px));justify-content:start;margin:0 auto}
 @media(max-width:900px){.pair-solar .pair-grid{max-width:540px;grid-template-columns:repeat(2,minmax(0,260px))}}
 @media(max-width:640px){.pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pair-solar .pair-grid{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Thẻ gọn kiểu kho TV, lưới căn trái, gom theo chức năng */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),190px));gap:10px;justify-content:start}
+.card{gap:6px;padding:10px 10px 12px;border-radius:14px;min-height:178px}
+.ic{flex-basis:44px;width:44px;height:44px;border-radius:11px;font-size:15px}
+.card h3{font-size:15px;line-height:1.25}
+.card p{font-size:12.5px;line-height:1.4;-webkit-line-clamp:3}
+.dl{padding:7px 13px;font-size:13px;min-height:36px}
+.count{font-size:11.5px;margin-top:5px}
+.tag{font-size:10.5px;padding:2px 8px;margin-bottom:4px}
+.pairbox{padding:10px;border-radius:16px}
+.pair-h{justify-content:flex-start;text-align:left;margin:0 2px 8px}
+.pair-h b{font-size:15px}.pair-h span{font-size:12.5px}
+.pair-grid{justify-content:flex-start;gap:10px;max-width:none;margin:0}
+.pair-grid>.card{flex:0 1 190px;max-width:190px}
+section{padding-top:16px}.sec-h{margin-bottom:9px}.sec-h h2{font-size:clamp(19px,2vw,24px)}.sec-h p{font-size:13.5px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pair-grid>.card{flex-basis:150px;max-width:none}.pair-grid .ic{flex-basis:40px;width:40px;height:40px}.card{min-height:168px}}
 </style>
 </head>
 <body>
@@ -166,11 +183,11 @@ main{padding:4px 16px 24px}section{padding-top:18px}.sec-h{margin-bottom:10px}.s
 <script>
 const CATS=[
  {id:"hot",name:"🔥 Ứng Dụng Hot",sub:"Được tải nhiều, nên cài trước"},
- {id:"karaoke",name:"🎤 Karaoke",sub:"Hát karaoke trên TV, điện thoại và dàn âm thanh"},
+ {id:"karaoke",name:"🎤 Karaoke & Âm Thanh",sub:"Hát karaoke, hướng dẫn và dàn âm thanh"},
  {id:"pc",name:"💻 Phần Mềm Karaoke PC/Laptop",sub:"Phần mềm hát karaoke cho máy tính Windows"},
- {id:"tv",name:"📺 Android TV / TV Box",sub:"Giải trí, xem YouTube, kho ứng dụng cho TV"},
+ {id:"tv",name:"📺 TV/Box — Xem, Giải Trí & Cài App",sub:"Xem video, giải trí, điều khiển loa và cài ứng dụng cho TV"},
  {id:"solar",name:"☀️ Công Cụ Điện Mặt Trời",sub:"Tính toán solar, cáp điện, kỹ thuật điện"},
- {id:"other",name:"🧰 Tiện Ích Khác",sub:"Công cụ hữu ích khác"}
+ {id:"other",name:"🧰 Tiện Ích",sub:"Phiên dịch và công cụ hữu ích"}
 ];
 const PAIRS={
  pro:{name:"💎 Cặp Pro kim cương — TV Pro + Remote Pro",note:"Tải đúng cặp Pro, không trộn bản cũ",color:"#5b21b6",bg:"linear-gradient(135deg,#ede9fe,#e0f2fe)"},
