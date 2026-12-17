@@ -68,8 +68,8 @@ footer{background:#0e2a1a;color:#d9e8dd;margin-top:50px}
 .pair-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:center;text-align:center;margin:2px 4px 10px}
 .pair-h b{font-size:17px;color:var(--pc)}
 .pair-h span{font-size:13.5px;color:#2f3d35;font-weight:700}
-.pair-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),300px));gap:14px;justify-content:center;align-items:stretch}
-@media(max-width:640px){.pair-grid{grid-template-columns:1fr}}
+.pair-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:stretch;max-width:660px;margin:auto}.pair-grid>.card{flex:1 1 250px;max-width:320px}
+@media(max-width:640px){.pair-grid{gap:10px}.pair-grid>.card{flex-basis:150px;padding:12px 10px}.pair-grid .ic{flex-basis:48px;width:48px;height:48px}.pair-grid .card h3{font-size:15px}.pair-grid .card p{font-size:12.5px}}
 </style>
 </head>
 <body>
